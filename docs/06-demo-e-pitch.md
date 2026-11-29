@@ -42,6 +42,29 @@ tráfego bem comportado paga barato, tráfego abusivo paga caro.
 scheme especificado no formato do próprio protocolo. Fechar com a tese:
 capacidade de API como mercado, não como muro.
 
+## Página do avaliador
+
+`GET /avaliador` é o passo a passo do júri, no visual do hero 429→402
+com as sete seções. O campo Idioma, no topo,
+alterna a tela e o prompt entre português e inglês sem recarregar, então a
+chave da sessão permanece. O prompt pede exatamente cinco chamadas e
+traz o script `awall.mjs`: a quarta execução imprime o 402 e, em seguida,
+a resposta paga. Quem não executa Node para no 402 e mostra o card. O endereço do prompt é o host
+da própria página: `http://localhost:8402` nesta máquina, e o host do
+servidor quando a mesma página estiver publicada. A ação do júri é copiar
+o prompt e colar no agente. A página preenche esse endereço, uma chave nova
+(três perguntas grátis) e o segredo de
+testnet do pagador. O agente pinga até o 402, assina o XLM e a quinta
+resposta volta 200. Antes de assinar ele instala, numa pasta temporária da
+máquina do júri, `@x402/stellar@2.31.0` e `@x402/fetch@2.31.0`, e avisa isso
+antes do `npm install`. O `@stellar/stellar-sdk` 16 entra como dependência
+do primeiro. Esse segredo vem de `AWALL_DEMO_PAYER_SECRET` ou de
+`STELLAR_SECRET` dentro do arquivo em `AWALL_DEMO_ENV_FILE`. Ele não entra no
+git.
+
+O agente precisa rodar Node para instalar `@x402/stellar` e assinar. O chat do
+Claude no site não faz isso. Claude Code, Cursor e Codex fazem.
+
 ## Regras de produção
 
 - Áudio limpo importa mais que animação. Gravar narração separada se necessário.

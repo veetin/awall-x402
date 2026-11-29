@@ -28,6 +28,15 @@ app.get("/v1/reports/:period", c => {
   return c.json({ period, items: items.length, totalCents: total });
 });
 
+/**
+ * Question endpoint the agent demo calls. The answer comes from the catalog
+ * already in this process. AWall, not this handler, decides when to charge.
+ */
+app.post("/v1/ask", async c => {
+  const question = readQuestion(await c.req.json().catch(() => null));
+  return c.json({ q: question, answer: answerFor(question) });
+});
+
 app.get("/v1/search", c => {
   const query = (c.req.query("q") ?? "").toLowerCase();
   const hits = query
@@ -62,6 +71,27 @@ app.get("/v1/flaky", c => {
   if (c.req.query("fail") === "1") return c.json({ error: "upstream_boom" }, 500);
   return c.json({ ok: true });
 });
+
+function readQuestion(value: unknown): string {
+  if (typeof value !== "object" || value === null || !("q" in value)) return "";
+  const question = value.q;
+  return typeof question === "string" ? question.trim().slice(0, 500) : "";
+}
+
+function answerFor(question: string): string {
+  const q = question.toLowerCase();
+  if (q.length === 0) return "Manda uma pergunta no campo q.";
+  if (q.includes("preco") || q.includes("preço") || q.includes("price") || q.includes("custa")) {
+    return "Camera DSLR custa 429900 centavos. Lens 50mm custa 99900. Microphone custa 54900. Tripod custa 18900.";
+  }
+  if (q.includes("camera") || q.includes("câmera")) {
+    return "Camera DSLR, id 1, tag photo.";
+  }
+  if (q.includes("lente") || q.includes("lens")) {
+    return "Lens 50mm, id 3, tag lens.";
+  }
+  return `A origin recebeu: ${question.slice(0, 180)}`;
+}
 
 const port = Number(process.env["ORIGIN_PORT"] ?? 8787);
 serve({ fetch: app.fetch, port });

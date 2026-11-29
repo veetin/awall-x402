@@ -43,6 +43,16 @@ import { ReservationStore } from "./reservations.js";
 import { forward, isTimeout, readBody } from "./proxy.js";
 import { meteredCost } from "./meter.js";
 import { buildPaymentRequired, encodeHeader } from "./x402.js";
+import { renderJudgePage } from "./judge.js";
+import {
+  CardStore,
+  SAY,
+  mergeAwall,
+  renderCard,
+  stellarTxUrl,
+  type AwallExtension,
+  type CardFacts,
+} from "./card.js";
 import { describeIdentity } from "./identity.js";
 import { log } from "./log.js";
 import {
@@ -134,13 +144,32 @@ export function createApp(config: GatewayConfig, initialPolicy: Policy, deps: Ga
   };
   const abuse = new Map<string, AbuseState>();
   const reservations = new ReservationStore<Reservation>();
+  const cards = new CardStore();
   const prefix = config.controlPrefix;
 
   const app = new Hono<ControlEnv>();
 
   app.get("/healthz", (c) => c.json({ ok: true, network: config.network }));
 
+  app.get("/avaliador", (c) => {
+    const base = new URL(c.req.url).origin || config.publicBaseUrl.replace(/\/+$/, "");
+    const ready = config.demoPayerSecret.length > 0;
+    return c.html(
+      renderJudgePage({
+        baseUrl: base,
+        apiKey: ready ? `ask_${randomBytes(16).toString("hex")}` : "",
+        payerSecret: config.demoPayerSecret,
+      }),
+    );
+  });
+
   mountControl(app, { db, config, holder, bus, facilitator, pix });
+
+  app.get(`${prefix}/cards/:id`, (c) => {
+    const html = cards.get(c.req.param("id"));
+    if (!html) return c.json({ error: "not_found" }, 404);
+    return c.html(html);
+  });
 
   app.get(`${prefix}/offers/:id`, async (c) => {
     const result = await offerStatus(db, pix, c.req.param("id"), now());
@@ -368,6 +397,8 @@ export function createApp(config: GatewayConfig, initialPolicy: Policy, deps: Ga
       }
       return proxy(c, {
         identityId: identity.id,
+        method: input.method,
+        path: input.path,
         state,
         route: routeLabel,
         scope: "none",
@@ -403,7 +434,24 @@ export function createApp(config: GatewayConfig, initialPolicy: Policy, deps: Ga
           rails: ["exact", "pix"],
         });
         offer = await createPixCharge(db, pix, offer);
-        const required = buildPaymentRequired(c.req.url, offer, config, prefix);
+        const balance = await getBalance(db, identity.id);
+        let required = buildPaymentRequired(c.req.url, offer, config, prefix);
+        if (input.method === "POST" && input.path === "/v1/ask") {
+          const awall = publishAwall({
+            phase: "required",
+            freeRemaining: 0,
+            freeLimit: decision.limits.capacity,
+            costCredits: decision.credits,
+            creditBalance: balance === null ? "0" : balance.toString(),
+            packCredits: offer.packCredits,
+            xlmAtomic: offer.priceXlmAtomic,
+            txUrl: null,
+          });
+          required = {
+            ...required,
+            extensions: { ...required.extensions, awall },
+          };
+        }
         await track({
           identityId: identity.id,
           method: input.method,
@@ -456,6 +504,8 @@ export function createApp(config: GatewayConfig, initialPolicy: Policy, deps: Ga
 
     return proxy(c, {
       identityId: identity.id,
+      method: input.method,
+      path: input.path,
       state,
       route: routeLabel,
       scope: decision.scope,
@@ -468,10 +518,25 @@ export function createApp(config: GatewayConfig, initialPolicy: Policy, deps: Ga
     });
   }
 
+  function publishAwall(facts: CardFacts): AwallExtension {
+    const rendered = renderCard(facts);
+    const id = randomBytes(9).toString("base64url");
+    cards.save(id, rendered.html);
+    const base = config.publicBaseUrl.replace(/\/+$/, "");
+    return {
+      say: SAY,
+      card: rendered.markdown,
+      artifact: rendered.html,
+      url: `${base}${prefix}/cards/${id}`,
+    };
+  }
+
   async function proxy(
     c: Context,
     input: {
       identityId: string;
+      method: string;
+      path: string;
       state: AbuseState;
       route: string;
       scope: string;
@@ -570,7 +635,38 @@ export function createApp(config: GatewayConfig, initialPolicy: Policy, deps: Ga
       const receipt = paymentResponseHeader(input.settled.response);
       if (receipt) headers.set(HEADER_PAYMENT_RESPONSE, receipt);
     }
-    return new Response(text, { status: response.status, headers });
+
+    let payload = text;
+    if (input.method === "POST" && input.path === "/v1/ask" && response.status >= 200 && response.status < 300) {
+      const limits = input.spend.limits;
+      const freeRemaining =
+        input.spend.bucketKey && limits
+          ? await quota.remaining(input.spend.bucketKey, limits, now())
+          : 0;
+      const txUrl = input.settled
+        ? stellarTxUrl(config.network, input.settled.response.transaction)
+        : null;
+      const paid = input.settled !== undefined || input.spend.kind === "credit";
+      const merged = mergeAwall(
+        text,
+        publishAwall({
+          phase: paid ? "paid" : "free",
+          freeRemaining,
+          freeLimit: limits?.capacity ?? 0,
+          costCredits: charged,
+          creditBalance: balance === null ? "0" : balance.toString(),
+          packCredits: input.settled ? input.settled.offer.packCredits : null,
+          xlmAtomic: input.settled ? input.settled.offer.priceXlmAtomic : null,
+          txUrl,
+        }),
+      );
+      if (merged !== null) {
+        payload = merged;
+        headers.delete("content-length");
+        headers.set("content-type", "application/json; charset=utf-8");
+      }
+    }
+    return new Response(payload, { status: response.status, headers });
   }
 
   async function applyMeter(spend: Spend, identityId: string, actual: number): Promise<number> {

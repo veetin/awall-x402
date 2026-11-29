@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-type Language = "json" | "yaml" | "bash";
+type Language = "json" | "yaml" | "bash" | "text";
 
 function highlightJsonLine(line: string, lineIndex: number): ReactNode {
   const keyMatch = /^(\s*)("[^"]+")(:)(.*)$/.exec(line);
@@ -136,7 +136,14 @@ export function CodeBlock({ code, lang }: { code: string; lang: Language }) {
             ? highlightJsonLine(line, idx)
             : lang === "yaml"
               ? highlightYamlLine(line, idx)
-              : highlightBashLine(line, idx),
+              : lang === "text"
+                ? (
+                    <span key={idx}>
+                      {line}
+                      {"\n"}
+                    </span>
+                  )
+                : highlightBashLine(line, idx),
         )}
       </code>
     </pre>

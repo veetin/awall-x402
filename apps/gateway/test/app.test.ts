@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { loadPolicy, policySchema } from "@awall/policy";
 import { decodeHeader } from "@awall/settlement";
@@ -9,7 +10,7 @@ const config = readConfig({
   AWALL_PORT: "8402",
   STELLAR_PAY_TO: "GBHEGW3KWOY2OFH767EDALFGCUTBOEVBDQMCKU4APMDLQNBW5QV3W3KO",
 } as NodeJS.ProcessEnv);
-const policy = loadPolicy(new URL("./fixtures/awall.test.yaml", import.meta.url).pathname);
+const policy = loadPolicy(fileURLToPath(new URL("./fixtures/awall.test.yaml", import.meta.url)));
 
 /** Policy fixture: 4 credits of free quota, 2 credits per call. */
 const CALLS_IN_FREE_QUOTA = 2;
@@ -54,6 +55,76 @@ function stubOrigin(status: number): void {
 
 afterEach(() => {
   vi.unstubAllGlobals();
+});
+
+const askPolicy = policySchema.parse({
+  origin: "http://127.0.0.1:59999",
+  free_tier: { window_seconds: 60, credits: 100, burst: 0 },
+  pricing: {
+    pack_credits: 10000,
+    price_usdc: "0.50",
+    price_xlm: "5.00",
+    price_brl_cents: 290,
+    max_multiplier: 3.0,
+  },
+  routes: [
+    {
+      match: "POST /v1/ask",
+      credits: 1,
+      free_tier: { window_seconds: 3600, credits: 3, burst: 0 },
+    },
+  ],
+});
+
+describe("POST /v1/ask", () => {
+  it("attaches the measured card, then 402 when the three free calls are gone", async () => {
+    stubOrigin(200);
+    const gateway = createApp(config, askPolicy, { db: await createTestDb() });
+    const headers = { "x-api-key": "ask-key", "content-type": "application/json" };
+    const seen: string[] = [];
+
+    for (let i = 0; i < 3; i += 1) {
+      const res = await gateway.request("/v1/ask", {
+        method: "POST",
+        headers,
+        body: JSON.stringify({ q: `pergunta ${i}` }),
+      });
+      expect(res.status).toBe(200);
+      const body = (await res.json()) as { extensions: { awall: { card: string; url: string } } };
+      seen.push(body.extensions.awall.card);
+      const page = await gateway.request(new URL(body.extensions.awall.url).pathname);
+      expect(page.status).toBe(200);
+      expect(page.headers.get("content-type")).toContain("text/html");
+    }
+
+    expect(seen[0]).toContain("**2/3**");
+    expect(seen[1]).toContain("**1/3**");
+    expect(seen[2]).toContain("**0/3**");
+
+    const denied = await gateway.request("/v1/ask", {
+      method: "POST",
+      headers,
+      body: JSON.stringify({ q: "mais uma" }),
+    });
+    expect(denied.status).toBe(402);
+    const payment = (await denied.json()) as {
+      extensions: { awall: { card: string; url: string } };
+      accepts: { extra: { assetCode: string } }[];
+    };
+    expect(payment.extensions.awall.card).toContain("**0/3**");
+    expect(payment.extensions.awall.card).toContain("**5.00 XLM**");
+    expect(payment.accepts.some((item) => item.extra.assetCode === "XLM")).toBe(true);
+
+    const page = await gateway.request(new URL(payment.extensions.awall.url).pathname);
+    expect(page.status).toBe(200);
+    expect(await page.text()).toContain("0/3");
+  });
+
+  it("does not serve a card id that was never issued", async () => {
+    const gateway = createApp(config, askPolicy, { db: await createTestDb() });
+    const res = await gateway.request("/awall/cards/nope");
+    expect(res.status).toBe(404);
+  });
 });
 
 describe("gateway", () => {

@@ -79,7 +79,9 @@ técnico fica numa página à parte, aberta pelo botão "Documentação técnica
 barra de cima e no fechamento da landing): trilhos do 402, arquitetura, preço
 dinâmico com calculadora, como rodar localmente e uma prévia do console. É o app
 `apps/landing` (Vite + React, bilíngue PT e EN, abre em português a menos que o
-navegador esteja em inglês), servido sob `/documentacao/`. Em produção, o build
+navegador esteja em inglês), servido sob `/documentacao/`. A seção Carteira
+dessa página descreve o caminho XLM que já liquidou na testnet. O clique que
+gera a carteira no playground fica de fora até a issue #53. Em produção, o build
 do console roda `pnpm --filter @awall/landing build:embed`, que grava o
 resultado em `dist/documentacao`. Em desenvolvimento, o servidor do console
 (`:4179`) encaminha `/documentacao` para o dev server do app (`:4180`), então
@@ -339,6 +341,9 @@ Formato do evento SSE (estável, porque o console depende dele):
 - `GET /awall/offers/:id` continua público: é o endpoint que o agente e a página
   de checkout consultam. Ele devolve só status e créditos creditados, nunca dados
   da identidade.
+- `GET /awall/cards/:id` também é público. É a página do medidor ligada em
+  `extensions.awall.url`. O id é a capacidade: a página mostra os números
+  daquela resposta e nada de identidade, chave ou carteira.
 - CORS com allowlist de origens em `AWALL_CONSOLE_ORIGIN`, nunca `*`.
 - `AWALL_READONLY_CONTROL=1` coloca o plano de controle em leitura: `PUT
   /awall/policy` e `POST /awall/maintenance/purge` respondem `403

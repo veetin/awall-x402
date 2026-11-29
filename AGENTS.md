@@ -58,8 +58,9 @@ Quebrar uma destas é bug, não escolha de estilo.
 11. **A unidade de consumo chama `credits`** (em português, "créditos"). Nunca
     `CU`, nunca "compute units": o nome anterior foi abandonado de propósito.
 12. **O prefixo `/awall` é reservado** e nunca é encaminhado para a origin. Os
-    endpoints do console exigem `AWALL_ADMIN_TOKEN`; só `GET /awall/offers/:id` é
-    público, e ele não devolve dado de identidade.
+ endpoints do console exigem `AWALL_ADMIN_TOKEN`. Públicos, e sem dado de
+ identidade: `GET /awall/offers/:id` e `GET /awall/cards/:id` (o medidor que
+ `extensions.awall.url` abre).
 
 ## Fatos de rede (não adivinhe, use estes)
 

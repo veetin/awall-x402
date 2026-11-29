@@ -4,6 +4,7 @@ dist/
 *.tsbuildinfo
 .env
 .env.local
+.session-prompt.txt
 .DS_Store
 coverage/
 .env.bak

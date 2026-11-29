@@ -16,6 +16,7 @@ export type Copy = {
     architecture: string;
     pricing: string;
     quickstart: string;
+    wallet: string;
     consolePreview: string;
     home: string;
     github: string;
@@ -122,6 +123,21 @@ export type Copy = {
     copiedLabel: string;
     tabs: { id: string; label: string; desc: string; cmd: string }[];
   };
+  wallet: {
+    kicker: string;
+    title: string;
+    subtitle: string;
+    warnings: string[];
+    steps: {
+      step: string;
+      title: string;
+      detail: string;
+      code?: string;
+      codeLang?: "bash" | "text";
+      href?: string;
+      hrefLabel?: string;
+    }[];
+  };
   footer: {
     summary: string;
     meta: string;
@@ -132,6 +148,26 @@ export type Copy = {
   };
 };
 
+export const WALLET_SIGN_SNIPPET = `import { x402Client, x402HTTPClient } from "@x402/fetch";
+import { createEd25519Signer } from "@x402/stellar";
+import { ExactStellarScheme } from "@x402/stellar/exact/client";
+
+const network = "stellar:testnet";
+const signer = createEd25519Signer(process.env.STELLAR_SECRET ?? "", network);
+const scheme = new ExactStellarScheme(signer, {
+  url: "https://soroban-testnet.stellar.org",
+});
+const client = new x402Client((_version, accepts) => {
+  const xlm = accepts.find(
+    (item) => item.scheme === "exact" && item.extra?.assetCode === "XLM",
+  );
+  if (!xlm) throw new Error("no XLM rail");
+  return xlm;
+})
+  .register(network, scheme)
+  .setSpendControls({ maxAmountPerPayment: "$2", allowedAssets: true });
+const http = new x402HTTPClient(client);`;
+
 export const COPY: Record<Lang, Copy> = {
   pt: {
     metaTitle: "AWall — Documentação técnica",
@@ -140,6 +176,7 @@ export const COPY: Record<Lang, Copy> = {
       architecture: "Arquitetura",
       pricing: "Preço dinâmico",
       quickstart: "Rodar local",
+      wallet: "Carteira",
       consolePreview: "Prévia Console",
       home: "Página inicial",
       github: "GitHub",
@@ -428,6 +465,70 @@ export const COPY: Record<Lang, Copy> = {
         },
       ],
     },
+    wallet: {
+      kicker: "06 / Carteira Stellar",
+      title: "Como a carteira de testnet entra no agente.",
+      subtitle:
+        "O caminho abaixo é o que já liquidou XLM na Stellar testnet com o agente de referência. O clique que gera a carteira no console do playground ainda não está publicado.",
+      warnings: [
+        "A carteira é de testnet. O XLM dela não vale nada.",
+        "Nunca cole uma chave de pubnet num formulário, num prompt ou no playground.",
+        "Pix de teste é a alternativa assistida, na mesma offer.",
+        "Fora desse percurso de XLM, o produto também aceita USDC.",
+      ],
+      steps: [
+        {
+          step: "01",
+          title: "Gerar a carteira e financiar com o Friendbot",
+          detail:
+            "O endpoint de um clique do playground (POST /awall/playground/wallet) ainda não está nesta versão. O script do agente de referência gera o par, financia pelo Friendbot e grava só a chave secreta em apps/agent-m2m/.env, que o git ignora. A chave não é impressa.",
+          code: "pnpm --filter @awall/agent-m2m setup:testnet",
+          codeLang: "bash",
+        },
+        {
+          step: "02",
+          title: "Guardar o segredo fora do repositório",
+          detail:
+            "STELLAR_SECRET fica no .env. O repositório só versiona o .env.example, com o valor vazio. A chave em claro não entra em commit, log ou mensagem de erro.",
+          code: "STELLAR_SECRET=\nSTELLAR_PAY_ASSET=xlm",
+          codeLang: "text",
+        },
+        {
+          step: "03",
+          title: "Confirmar o XLM e escolher o ativo",
+          detail:
+            "O Friendbot já deixa XLM na conta. STELLAR_PAY_ASSET=xlm faz o agente assinar esse trilho. Esse pagamento não precisa de trustline de USDC nem do faucet da Circle. O script de setup também abre a trustline de USDC, mas ela só importa se o ativo escolhido for USDC.",
+        },
+        {
+          step: "04",
+          title: "Assinar com @x402/fetch e o signer da Stellar",
+          detail:
+            "XLM não é ativo padrão do cliente x402. Sem allowedAssets, o cliente descarta esse trilho e assina USDC. O agente de referência registra o scheme e liga allowedAssets. O facilitator público de testnet recusa envelope com taxa alta: o código que liquidou de verdade reescreve essa taxa para 1 stroop em apps/agent-m2m/src/fee.ts. Quem paga a taxa de verdade é o facilitator.",
+          code: WALLET_SIGN_SNIPPET,
+          codeLang: "text",
+        },
+        {
+          step: "05",
+          title: "O que a assinatura cobre",
+          detail:
+            "O cliente assina as auth entries da invocação Soroban, não a transação inteira. O facilitator remonta a transação, paga a taxa (extra.areFeesSponsored é true) e submete.",
+        },
+        {
+          step: "06",
+          title: "Ver a liquidação e o crédito",
+          detail:
+            "Uma liquidação real creditou o pacote de 10000 créditos e o agente seguiu na mesma execução. O hash está na testnet. No console, o uso pago aparece como allow_credit.",
+          href: STELLAR_TX_URL,
+          hrefLabel: "Abrir a transação na testnet",
+        },
+        {
+          step: "07",
+          title: "Se a liquidação voltar settlement_pending",
+          detail:
+            "settlement_pending não é falha terminal. A transação pode confirmar depois. O gateway não credita nessa resposta e reconcilia pelo hash, em vez de tratar o caso como pagamento perdido.",
+        },
+      ],
+    },
     footer: {
       summary: "Gateway reverse proxy x402 para transformar rate limit em receita atribuível.",
       meta: "Hack Brasil 2026 · Trilha Pagamentos e finanças · Licença MIT",
@@ -453,6 +554,7 @@ export const COPY: Record<Lang, Copy> = {
       architecture: "Architecture",
       pricing: "Dynamic pricing",
       quickstart: "Quickstart",
+      wallet: "Wallet",
       consolePreview: "Console Preview",
       home: "Home",
       github: "GitHub",
@@ -738,6 +840,70 @@ export const COPY: Record<Lang, Copy> = {
           label: "Docker + Caddy",
           desc: "Postgres, origin, gateway, console, and Caddy (automatic HTTPS when AWALL_DOMAIN is set).",
           cmd: "cd deploy\nAWALL_ADMIN_TOKEN=local-token docker compose up -d --build",
+        },
+      ],
+    },
+    wallet: {
+      kicker: "06 / Stellar wallet",
+      title: "How the testnet wallet gets into the agent.",
+      subtitle:
+        "The path below is the one that already settled XLM on Stellar testnet with the reference agent. The one-click wallet in the playground console is not published yet.",
+      warnings: [
+        "The wallet is testnet. The XLM on it is worthless.",
+        "Never paste a pubnet key into a form, a prompt, or the playground.",
+        "Test Pix is the assisted alternative, on the same offer.",
+        "Outside this XLM path, the product also accepts USDC.",
+      ],
+      steps: [
+        {
+          step: "01",
+          title: "Create the wallet and fund it with Friendbot",
+          detail:
+            "The playground one-click endpoint (POST /awall/playground/wallet) is not in this version. The reference agent's script creates the keypair, funds it through Friendbot, and writes only the secret to apps/agent-m2m/.env, which git ignores. The secret is not printed.",
+          code: "pnpm --filter @awall/agent-m2m setup:testnet",
+          codeLang: "bash",
+        },
+        {
+          step: "02",
+          title: "Keep the secret out of the repository",
+          detail:
+            "STELLAR_SECRET lives in .env. The repository only versions .env.example, with an empty value. The raw key never enters a commit, a log, or an error message.",
+          code: "STELLAR_SECRET=\nSTELLAR_PAY_ASSET=xlm",
+          codeLang: "text",
+        },
+        {
+          step: "03",
+          title: "Confirm the XLM and choose the asset",
+          detail:
+            "Friendbot already leaves XLM on the account. STELLAR_PAY_ASSET=xlm makes the agent sign that rail. That payment needs no USDC trustline and no Circle faucet. The setup script also opens a USDC trustline, and that trustline only matters when the chosen asset is USDC.",
+        },
+        {
+          step: "04",
+          title: "Sign with @x402/fetch and the Stellar signer",
+          detail:
+            "XLM is not a default asset in the x402 client. Without allowedAssets, the client drops that rail and signs USDC. The reference agent registers the scheme and turns allowedAssets on. The public testnet facilitator rejects a high envelope fee: the code that actually settled rewrites that fee to 1 stroop in apps/agent-m2m/src/fee.ts. The facilitator still pays the real fee.",
+          code: WALLET_SIGN_SNIPPET,
+          codeLang: "text",
+        },
+        {
+          step: "05",
+          title: "What the signature covers",
+          detail:
+            "The client signs the Soroban invocation auth entries, not the whole transaction. The facilitator rebuilds the transaction, pays the fee (extra.areFeesSponsored is true), and submits it.",
+        },
+        {
+          step: "06",
+          title: "See the settlement and the credit",
+          detail:
+            "A real settlement credited the pack of 10000 credits and the agent kept going in the same run. The hash is on testnet. In the console, paid usage shows up as allow_credit.",
+          href: STELLAR_TX_URL,
+          hrefLabel: "Open the testnet transaction",
+        },
+        {
+          step: "07",
+          title: "When settlement comes back settlement_pending",
+          detail:
+            "settlement_pending is not a terminal failure. The transaction may confirm later. The gateway does not credit on that response and reconciles by the hash, instead of treating the payment as lost.",
         },
       ],
     },

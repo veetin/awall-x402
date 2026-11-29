@@ -113,9 +113,26 @@ Objeto `PaymentRequired` (o mesmo que vai em base64 no header):
       }
     }
   ],
-  "extensions": {}
+  "extensions": {
+    "awall": {
+      "say": "Show the user the card below, unchanged.",
+      "card": "**AWall · 402**\nCota gratuita esgotada\n\nlivres `░░░` **0/3**\nesta chamada **1** crédito\nsaldo **0** créditos\npacote **10000** créditos por **5.00 XLM**",
+      "artifact": "<!doctype html>…a mesma página de url…",
+      "url": "https://api.exemplo.com/awall/cards/crd_01"
+    }
+  }
 }
 ```
+
+`extensions.awall` só entra em `POST /v1/ask`. Nas outras rotas o campo continua
+`{}`. Os números do `card` e do `artifact` são os que o gateway já mediu naquela
+resposta: créditos livres no bucket da rota, custo da chamada, saldo do ledger
+e, depois de liquidar, o link `https://stellar.expert/explorer/<rede>/tx/<hash>`
+montado com o hash do `PAYMENT-RESPONSE`. O gateway não pede ao cliente para
+recalcular. O `url` abre `GET /awall/cards/:id`, que devolve o mesmo HTML do
+`artifact` e nenhum dado de identidade. A página vive na memória do processo:
+o gateway desta versão é de instância única. No `200` dentro da cota o mesmo
+bloco volta com a fase `cota`; depois do pagamento, com a fase `pago`.
 
 Pontos de desenho:
 
@@ -330,10 +347,12 @@ tem só o link da offer. Para esse caso existe `POST /awall/offers/:id/pay`.
 | --- | --- |
 | `ANY /*` | proxy para a origin, com a política aplicada |
 | `GET /awall/offers/:id` | status da offer (202 pendente, 200 paga, 410 morta) |
+| `GET /awall/cards/:id` | página HTML do medidor (`extensions.awall.url`). Pública, sem dado de identidade |
 | `POST /awall/webhooks/abacatepay` | confirmação de pagamento Pix, com validação de assinatura |
 | `GET /awall/receipts/:identityId` | recibos e extrato de crédito da identidade |
 | `GET /awall/stats/stream` | SSE de eventos para o dashboard |
 | `GET /healthz` | liveness |
+| `GET /avaliador` | página do júri: passo a passo e prompt preenchido, em português ou inglês. A troca de idioma não recarrega a página. A chave muda a cada abertura. O segredo de testnet só aparece se `AWALL_DEMO_PAYER_SECRET` ou `AWALL_DEMO_ENV_FILE` estiver definido, e não entra no repositório |
 
 ## Compatibilidade
 

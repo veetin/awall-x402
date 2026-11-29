@@ -28,6 +28,13 @@ routes:
 
   - match: "GET /v1/search"
     credits: 1
+  # Three free questions, then 402. Its own bucket, so it does not spend the shared quota.
+  - match: "POST /v1/ask"
+    credits: 1
+    free_tier:
+      window_seconds: 3600
+      credits: 3
+      burst: 0
   - match: "GET /v1/items/*"
     credits: 2
   - match: "GET /v1/flaky"

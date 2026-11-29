@@ -621,6 +621,8 @@ function isPublicControl(path: string, prefix: string, method: string): boolean 
   // Signing in cannot require being signed in.
   if (path === `${prefix}/auth/login` && method === "POST") return true;
   if (path === `${prefix}/offers` || path.startsWith(`${prefix}/offers/`)) return true;
+  // The meter page linked from extensions.awall. The id is the capability.
+  if (method === "GET" && path.startsWith(`${prefix}/cards/`)) return true;
   if (path === `${prefix}/webhooks/abacatepay`) return true;
   // Envoy ext_authz calls the decision route with the original path appended,
   // so the whole subtree is the same public endpoint.

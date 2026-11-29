@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 
 /** Stellar testnet defaults. See docs/03-protocolo.md for why these exact values. */
@@ -165,6 +165,12 @@ export type GatewayConfig = {
   infraUsdPerCredit: number;
   /** How long raw `usage_events` are kept. Rollups are not deleted. */
   usageRetentionMs: number;
+  /**
+   * Testnet secret of the disposable payer, shown only on `GET /avaliador`.
+   *
+   * Empty hides the prompt. Never log this value.
+   */
+  demoPayerSecret: string;
 };
 
 /**
@@ -259,5 +265,35 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env): GatewayConfig 
     maxBodyBytes: Number(env["AWALL_MAX_BODY_BYTES"] ?? 1_000_000),
     infraUsdPerCredit: Number(env["AWALL_INFRA_USD_PER_CREDIT"] ?? 0.00002),
     usageRetentionMs: Number(env["AWALL_USAGE_RETENTION_MS"] ?? 7 * 24 * 60 * 60 * 1000),
+    demoPayerSecret: readPayerSecret(env),
   };
+}
+
+/**
+ * Read the disposable testnet payer secret for the judge page.
+ *
+ * `AWALL_DEMO_PAYER_SECRET` wins. Otherwise `AWALL_DEMO_ENV_FILE` is a
+ * gitignored env file that contains `STELLAR_SECRET=`. The value stays in
+ * memory and is not logged.
+ *
+ * @param env - Environment to read.
+ * @returns The secret, or `""` when the session has no payer.
+ */
+function readPayerSecret(env: NodeJS.ProcessEnv): string {
+  const direct = env["AWALL_DEMO_PAYER_SECRET"]?.trim() ?? "";
+  if (direct) return direct;
+  const file = env["AWALL_DEMO_ENV_FILE"]?.trim() ?? "";
+  if (!file || !existsSync(file)) return "";
+  let text: string;
+  try {
+    text = readFileSync(file, "utf8");
+  } catch {
+    return "";
+  }
+  for (const line of text.split(/\r?\n/)) {
+    const match = /^STELLAR_SECRET=(.*)$/.exec(line.trim());
+    const value = match?.[1]?.trim() ?? "";
+    if (value) return value;
+  }
+  return "";
 }

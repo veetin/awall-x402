@@ -266,6 +266,7 @@ export function App() {
             <a href="#architecture">{t.nav.architecture}</a>
             <a href="#pricing">{t.nav.pricing}</a>
             <a href="#quickstart">{t.nav.quickstart}</a>
+            <a href="#wallet">{t.nav.wallet}</a>
             <a href="#console-preview">{t.nav.consolePreview}</a>
           </nav>
           <div className="nav-actions">
@@ -733,6 +734,43 @@ export function App() {
                 <CodeBlock code={activeQuick.cmd} lang="bash" />
               </div>
             </div>
+          </div>
+        </RevealSection>
+
+        <RevealSection id="wallet">
+          <div className="wrap">
+            <div className="section-head">
+              <span className="kicker">{t.wallet.kicker}</span>
+              <h2>{t.wallet.title}</h2>
+              <p>{t.wallet.subtitle}</p>
+            </div>
+            <ul className="bullet-notes">
+              {t.wallet.warnings.map((warning) => (
+                <li key={warning}>{warning}</li>
+              ))}
+            </ul>
+            <ol className="timeline">
+              {t.wallet.steps.map((item) => (
+                <li key={item.step}>
+                  <span className="timeline-step" aria-hidden="true" />
+                  <span className="timeline-label">STEP {item.step}</span>
+                  <h4>{item.title}</h4>
+                  <p>{item.detail}</p>
+                  {item.href && item.hrefLabel ? (
+                    <p>
+                      <a href={item.href} target="_blank" rel="noreferrer">
+                        {item.hrefLabel}
+                      </a>
+                    </p>
+                  ) : null}
+                  {item.code ? (
+                    <div className="code-frame">
+                      <CodeBlock code={item.code} lang={item.codeLang ?? "text"} />
+                    </div>
+                  ) : null}
+                </li>
+              ))}
+            </ol>
           </div>
         </RevealSection>
 
