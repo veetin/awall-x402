@@ -494,9 +494,12 @@ function Live({ rows, error }: { rows: LiveEvent[]; error: string }) {
     setPage(1);
   }, [decision, identity]);
 
+  // Functional update, not a stale `page` read: when a filter change shrinks
+  // totalPages in the same commit, the reset's queued setPage(1) feeds this
+  // updater and page 1 still wins. With no filter change it just clamps.
   useEffect(() => {
-    if (page > totalPages) setPage(totalPages);
-  }, [page, totalPages]);
+    setPage((current) => (current > totalPages ? totalPages : current));
+  }, [totalPages]);
 
   const currentPage = Math.min(page, totalPages);
   const pageRows = visible.slice((currentPage - 1) * LIVE_PAGE_SIZE, currentPage * LIVE_PAGE_SIZE);
