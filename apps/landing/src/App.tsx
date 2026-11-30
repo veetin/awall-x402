@@ -39,9 +39,9 @@ const DOC_SECTION_IDS = [
 
 type DocSectionId = (typeof DOC_SECTION_IDS)[number];
 
-// Activation line for the scrollspy: topbar (60px) plus a small tolerance so a
-// section scrolled flush to its scroll-margin counts as active.
-const SCROLLSPY_OFFSET = 78;
+// Small tolerance so a section resting exactly at its scroll-margin (the
+// position anchor navigation lands it at) counts as active.
+const SCROLLSPY_TOLERANCE = 2;
 
 export function readPageFromLocation(
   loc: { search: string; hash: string } | undefined =
@@ -322,31 +322,42 @@ export function App() {
   }, []);
 
   useEffect(() => {
-    if (page !== "docs" || typeof IntersectionObserver === "undefined") {
+    if (page !== "docs") {
       setActiveSection("");
       return;
     }
     const update = () => {
+      // The activation line follows the computed scroll-margin-top (76px on
+      // desktop, 128px/172px under the mobile breakpoints) so a section
+      // resting at its anchor position is the active one.
+      const probe = document.getElementById(DOC_SECTION_IDS[0]);
+      const margin = probe ? parseFloat(getComputedStyle(probe).scrollMarginTop) : NaN;
+      const offset = (Number.isFinite(margin) ? margin : 76) + SCROLLSPY_TOLERANCE;
       let next = "";
       for (const id of DOC_SECTION_IDS) {
         const node = document.getElementById(id);
-        if (node && node.getBoundingClientRect().top <= SCROLLSPY_OFFSET) {
+        if (node && node.getBoundingClientRect().top <= offset) {
           next = id;
         }
       }
       setActiveSection(next);
     };
+    let frame = 0;
+    const onScroll = () => {
+      if (frame !== 0) return;
+      frame = window.requestAnimationFrame(() => {
+        frame = 0;
+        update();
+      });
+    };
     update();
-    // The band shrunk to just under the topbar makes the observer fire whenever
-    // a section boundary crosses the activation offset.
-    const observer = new IntersectionObserver(update, {
-      rootMargin: "-60px 0px -60% 0px",
-    });
-    for (const id of DOC_SECTION_IDS) {
-      const node = document.getElementById(id);
-      if (node) observer.observe(node);
-    }
-    return () => observer.disconnect();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (frame !== 0) window.cancelAnimationFrame(frame);
+    };
   }, [page]);
 
   useEffect(() => {
