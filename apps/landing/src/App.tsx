@@ -449,6 +449,9 @@ export function App() {
             <a className="btn sm primary docs-side-cta" href="/landing">
               {t.nav.playgroundCta}
             </a>
+            <a className="btn sm quiet docs-side-cta" href="/login">
+              {t.nav.console}
+            </a>
           </nav>
           <div className="docs-side-foot" aria-hidden="true">
             <div>
