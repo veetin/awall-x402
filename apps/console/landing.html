@@ -22,13 +22,13 @@
 <div class="scanlines" aria-hidden="true"></div>
 <nav>
   <a class="logo" href="#"><img src="/logo-icon.png" alt="" aria-hidden="true">AWall <i>x402</i></a>
-  <div class="links"><a href="#manifesto">O 429</a><a href="#como">Como funciona</a><a href="#fluxo">O 402</a><a href="#recursos">Recursos</a></div>
+  <div class="links"><a href="#manifesto">O 429</a><a href="#como">Como funciona</a><a href="#fluxo">O 402</a><a href="#recursos">Recursos</a><a href="#cta">Começar</a></div>
   <div class="right"><a class="in nav-cta" href="/documentacao/">Documentação e playground</a></div>
 </nav>
 <main>
 
 <!-- ═════════ SEÇÃO: hero ═════════ -->
-<section class="hero" data-section="hero">
+<section class="hero" id="inicio" data-section="hero">
   <div class="wrap">
     <div>
       <div class="eyebrow rv">Gateway x402 open source · Stellar + Pix</div>
@@ -64,10 +64,6 @@
   </div>
 </section>
 
-<!-- indicador fixo dos 4 passos (aparece só durante a história) -->
-<div class="story-prog" role="navigation" aria-label="Passos da animação" data-storyprog>
-  <a href="#como" data-i="0"><b>01</b> Dentro da cota</a><a href="#como" data-i="1"><b>02</b> Acima da cota</a><a href="#como" data-i="2"><b>03</b> Dois trilhos</a><a href="#como" data-i="3"><b>04</b> Origin cega</a>
-</div>
 <!-- ═════════ SEÇÃO: história (texto sobre o fundo de estrelas 3D) ═════════ -->
 <section class="story story3" id="como" data-section="story">
   <div class="wrap">
@@ -228,6 +224,10 @@ X-AWall-Credits-Remaining: 9999 <span class="caret"></span></pre>
 </section>
 
 </main>
+<!-- índice fixo de todas as seções (aparece depois do hero e acompanha a rolagem) -->
+<div class="page-index" role="navigation" aria-label="Seções da página" data-pageindex>
+  <a href="#inicio"><b>00</b> Início</a><a href="#manifesto"><b>01</b> O 429</a><a href="#como"><b>02</b> Como funciona<em data-substep></em></a><a href="#fluxo"><b>03</b> O 402</a><a href="#recursos"><b>04</b> Recursos</a><a href="#cta"><b>05</b> Começar</a>
+</div>
 <footer><span><img src="/logo-icon.png" alt="" aria-hidden="true">AWALL · X402</span><a href="https://github.com/veetin/awall-x402" target="_blank" rel="noreferrer">OPEN SOURCE · MIT · GITHUB</a></footer>
 <script type="module" src="/src/landing/main.ts"></script>
 </body>
