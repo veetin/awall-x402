@@ -33,11 +33,18 @@ sem React, com CSS próprio (`src/landing/landing.css`). Ela reproduz o protóti
 técnico v35. O scroll é livre e a página tem: o hero, com uma simulação que o
 visitante comanda (enviar requisição, estourar a cota, pagar na Stellar ou por Pix,
 ou rodar no automático); o manifesto; uma história de cena fixa, com quatro
-passos (dentro da cota, 402, dois trilhos, origin cega) e um indicador que
-acompanha o passo na tela; o protocolo, com o 402 linha por linha e abas por
+passos (dentro da cota, 402, dois trilhos, origin cega); o protocolo, com o 402 linha por linha e abas por
 trilho; os recursos, com o preço que reage ao tráfego e o estorno automático; e
 o fechamento, com o banner `x402` em ASCII e a frase "Coloque um preço na sua
 API sem tocar nela.".
+
+A barra de cima e um índice fixo no rodapé listam todas as seções e marcam a
+que está no meio da tela; dentro da história, o índice mostra o passo
+(`2/4`). O índice aparece depois do hero. A landing é bilíngue: o português
+fica no `landing.html`, e os elementos com `data-i18n` trocam para a entrada
+em inglês de `src/landing/copy-en.ts` pelo seletor PT/EN da barra de cima. A
+escolha fica em `localStorage.awall_lang`, a mesma chave da documentação e do
+console.
 
 O fundo é um campo de estrelas em WebGL (three.js, `src/landing/stars.ts`). As
 estrelas formam, em sequência, o muro de tijolos e os desenhos de cada passo da

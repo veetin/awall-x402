@@ -2,11 +2,15 @@ import { mountAbuse } from "./abuse";
 import { $, $$, trackVisible } from "./dom";
 import { mountDust } from "./dust";
 import { Flow } from "./flow";
+import { mountLang } from "./i18n";
 import { mountRefund } from "./refund";
 import { mountStars } from "./stars";
 import { typeOnScroll } from "./typing";
 
 const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+// Before anything reads the copy: the typing terminals capture their text on mount.
+mountLang();
 
 /* ------------------------------------------------------------------------ */
 /* Reveal on scroll                                                         */
