@@ -39,6 +39,10 @@ const DOC_SECTION_IDS = [
 
 type DocSectionId = (typeof DOC_SECTION_IDS)[number];
 
+// Activation line for the scrollspy: topbar (60px) plus a small tolerance so a
+// section scrolled flush to its scroll-margin counts as active.
+const SCROLLSPY_OFFSET = 78;
+
 export function readPageFromLocation(
   loc: { search: string; hash: string } | undefined =
     typeof window === "undefined" ? undefined : window.location,
@@ -309,21 +313,22 @@ export function App() {
       setActiveSection("");
       return;
     }
-    const visible = new Map<string, number>();
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            visible.set(entry.target.id, entry.boundingClientRect.top);
-          } else {
-            visible.delete(entry.target.id);
-          }
+    const update = () => {
+      let next = "";
+      for (const id of DOC_SECTION_IDS) {
+        const node = document.getElementById(id);
+        if (node && node.getBoundingClientRect().top <= SCROLLSPY_OFFSET) {
+          next = id;
         }
-        const next = [...visible.entries()].sort((a, b) => a[1] - b[1])[0]?.[0] ?? "";
-        setActiveSection(next);
-      },
-      { rootMargin: "0px 0px -55% 0px" },
-    );
+      }
+      setActiveSection(next);
+    };
+    update();
+    // The band shrunk to just under the topbar makes the observer fire whenever
+    // a section boundary crosses the activation offset.
+    const observer = new IntersectionObserver(update, {
+      rootMargin: "-60px 0px -60% 0px",
+    });
     for (const id of DOC_SECTION_IDS) {
       const node = document.getElementById(id);
       if (node) observer.observe(node);
