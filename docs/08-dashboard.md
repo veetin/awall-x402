@@ -87,7 +87,7 @@ A landing **não** importa o `theme.css`: tem o CSS próprio do protótipo v35, 
 é o `theme.css` que espelha os tokens dela — nunca o contrário.
 
 **Documentação técnica.** A landing é a página principal do projeto. O detalhe
-técnico fica numa página à parte, aberta pelo botão "Documentação técnica" (na
+técnico fica numa página à parte, aberta pelo botão "Documentação e playground" (na
 barra de cima e no fechamento da landing): trilhos do 402, arquitetura, preço
 dinâmico com calculadora, como rodar localmente e uma prévia do console. É o app
 `apps/landing` (Vite + React, bilíngue PT e EN, abre em português a menos que o
