@@ -677,8 +677,10 @@ pre,
 }
 
 .docs-side-title {
+  margin: 0;
   font-family: var(--mono);
   font-size: 11px;
+  font-weight: 500;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--text-muted);
@@ -2068,6 +2070,11 @@ pre,
 @media (max-width: 640px) {
   .wrap {
     padding: 0 16px;
+  }
+
+  .section[id],
+  .tutorial-step-card {
+    scroll-margin-top: 172px;
   }
 
   .hero {

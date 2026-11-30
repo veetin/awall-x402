@@ -421,7 +421,7 @@ export function App() {
       <main>
         <div className="docs-shell">
           <aside className="docs-side">
-            <span className="docs-side-title">{t.nav.menuTitle}</span>
+            <h2 className="docs-side-title">{t.nav.menuTitle}</h2>
             <p className="docs-side-desc">{t.nav.menuDesc}</p>
             <nav className="docs-nav" aria-label={t.nav.menuTitle}>
               {docsSections.map((section) => (
