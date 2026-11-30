@@ -308,6 +308,19 @@ export function App() {
     };
   }, []);
 
+  // Deep links such as /#pricing land at the top because the SPA mounts after
+  // the browser's fragment scroll; re-apply the anchor once sections exist.
+  useEffect(() => {
+    const id = window.location.hash.slice(1);
+    const isDocAnchor =
+      page === "docs" && (DOC_SECTION_IDS as readonly string[]).includes(id);
+    const isStepAnchor = page === "wallet-tutorial" && TUTORIAL_STEP_HASHES.has(`#${id}`);
+    if (isDocAnchor || isStepAnchor) {
+      document.getElementById(id)?.scrollIntoView();
+    }
+    // Mount only: later hash changes are handled by the nav handlers.
+  }, []);
+
   useEffect(() => {
     if (page !== "docs" || typeof IntersectionObserver === "undefined") {
       setActiveSection("");
