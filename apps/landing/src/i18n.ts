@@ -403,7 +403,7 @@ export const COPY: Record<Lang, Copy> = {
     hero: {
       title: "402 Payment Required no lugar do 429.",
       subtitle:
-        "AWall é um gateway reverse proxy que preserva a cota gratuita da sua API e cobra apenas o excedente via protocolo x402. Agentes autônomos liquidam em USDC ou XLM na Stellar com taxa patrocinada; agentes com humano no circuito pagam por Pix — tudo na mesma resposta HTTP.",
+        "AWall é um gateway reverse proxy que preserva a cota gratuita da sua API e cobra apenas o excedente via protocolo x402. Agentes autônomos liquidam em USDC ou XLM na Stellar com taxa patrocinada; pessoas no circuito pagam por Pix ou cripto, no checkout — tudo na mesma resposta HTTP.",
       ctaPrimary: "Explorar fluxo 402",
       ctaSecondary: "Rodar localmente",
       ctaConsole: "Abrir Console",
@@ -797,7 +797,7 @@ export const COPY: Record<Lang, Copy> = {
     hero: {
       title: "402 Payment Required instead of 429.",
       subtitle:
-        "AWall is a reverse proxy gateway that preserves your API's free tier and turns overage traffic into attributable revenue via x402. Autonomous agents settle in Stellar USDC or XLM with sponsored fees; human-assisted agents pay via Pix — both inside the same HTTP 402.",
+        "AWall is a reverse proxy gateway that preserves your API's free tier and turns overage traffic into attributable revenue via x402. Autonomous agents settle in Stellar USDC or XLM with sponsored fees; humans in the loop pay via Pix or crypto at the checkout — both inside the same HTTP 402.",
       ctaPrimary: "Explore 402 flow",
       ctaSecondary: "Run locally",
       ctaConsole: "Open Console",
