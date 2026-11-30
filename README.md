@@ -31,7 +31,7 @@ Hack Brasil 2026 — trilha *Pagamentos e finanças*.
 | --- | --- |
 | [docs/01-visao-produto.md](docs/01-visao-produto.md) | Problema, proposta, métricas de impacto |
 | [docs/02-arquitetura.md](docs/02-arquitetura.md) | Componentes, ciclo de vida da requisição, layout do repositório |
-| [docs/03-protocolo.md](docs/03-protocolo.md) | Uso concreto do x402 v2, headers, exemplos de payload |
+| [docs/03-protocolo.md](docs/03-protocolo.md) | Uso concreto do x402, headers, exemplos de payload |
 | [docs/04-modelo-dados.md](docs/04-modelo-dados.md) | Esquema do banco, ledger de crédito, idempotência |
 | [docs/05-roadmap.md](docs/05-roadmap.md) | Plano dia a dia até 30 de novembro e cortes de escopo |
 | [docs/06-demo-e-pitch.md](docs/06-demo-e-pitch.md) | Roteiro do vídeo de 3 minutos e checklist de submissão |
