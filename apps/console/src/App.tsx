@@ -414,11 +414,6 @@ function Login({ onSignedIn }: { onSignedIn: (user: ConsoleUser) => Promise<void
           </svg>
           {busy ? "Entrando…" : "Entrar"}
         </button>
-        {!demo && (
-          <p className="hint">
-            Sem usuário ainda? Crie o primeiro com <span className="mono">pnpm --filter @awall/gateway create-user</span>.
-          </p>
-        )}
       </form>
     </div>
   );
