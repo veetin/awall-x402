@@ -156,7 +156,13 @@ como no console real, onde o campo de poeira (`src/Dust.tsx`, sobre
 **Publicação da landing.** Ela pode ir sozinha para a Vercel, sem gateway.
 O projeto usa `apps/console` como diretório raiz, e `apps/console/vercel.json`
 serve `landing.html` na raiz (`/`), mantém `/landing`, serve a documentação
-técnica em `/documentacao/` e deixa o resto dar 404. O arquivo usa `routes`, e
+técnica em `/documentacao/` e deixa o resto dar 404 — exceto os arquivos de
+crawler (`/robots.txt`, `/sitemap.xml`, `/llms.txt`, `/llms-full.txt` e
+`/agent.md`), que existem na raiz do `dist/` e o `handle: filesystem` serve
+direto. Uma rota `continue` devolve a eles o mesmo
+`Cache-Control: public, max-age=86400` da borda Caddy — no dialeto `routes`,
+`headers` de primeiro nível não pode conviver com `routes`, então o
+cabeçalho vai na rota. O arquivo usa `routes`, e
 não `rewrites`, de propósito: o build também gera o `dist/index.html` do console,
 e um `rewrite` só roda depois de o arquivo ser procurado, então `/` abriria o
 console em vez da landing. As `routes` vêm antes do filesystem. Não há

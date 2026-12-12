@@ -7,6 +7,11 @@
     { "src": "^/$", "dest": "/landing.html" },
     { "src": "^/landing/?$", "dest": "/landing.html" },
     { "src": "^/documentacao/?$", "dest": "/documentacao/index.html" },
+    {
+      "src": "^/(robots\\.txt|sitemap\\.xml|llms\\.txt|llms-full\\.txt|agent\\.md)$",
+      "headers": { "Cache-Control": "public, max-age=86400" },
+      "continue": true
+    },
     { "handle": "filesystem" }
   ]
 }
