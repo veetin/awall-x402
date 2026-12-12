@@ -22,7 +22,7 @@
 <div class="scanlines" aria-hidden="true"></div>
 <nav>
   <a class="logo" href="#"><img src="/logo-icon.png" alt="" aria-hidden="true">AWall</a>
-  <div class="links"><a data-i18n="l429" href="#manifesto">O 429</a><a data-i18n="lhow" href="#como">Como funciona</a><a data-i18n="l402" href="#fluxo">O 402</a><a data-i18n="lfeat" href="#recursos">Recursos</a><a data-i18n="lfaq" href="#faq">Perguntas</a><a data-i18n="lstart" href="#cta">Começar</a></div>
+  <div class="links"><a data-i18n="l429" href="#manifesto">O 429</a><a data-i18n="lhow" href="#como">Como funciona</a><a data-i18n="l402" href="#fluxo">O 402</a><a data-i18n="lfeat" href="#recursos">Recursos</a><a data-i18n="lproof" href="#prova">Prova</a><a data-i18n="lfaq" href="#faq">Perguntas</a><a data-i18n="lstart" href="#cta">Começar</a></div>
   <div class="right"><div class="lang-switch" role="group" aria-label="Idioma" data-i18n-attr="lang"><button type="button" data-lang="pt" aria-pressed="true">PT</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div><a class="in nav-cta" href="/documentacao/" aria-label="Documentação e playground" title="Documentação e playground" data-i18n-attr="docs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2.5Z"/><path d="M8 7h7M8 11h5"/></svg><span data-i18n="docs">Documentação e playground</span></a></div>
 </nav>
 <main>
@@ -208,6 +208,30 @@ X-AWall-Credits-Remaining: 9999 <span class="caret"></span></code></pre>
   </div>
 </section>
 
+<!-- ═════════ SEÇÃO: prova (só o que o próprio deploy e o repositório sustentam) ═════════ -->
+<section class="proof" id="prova" data-section="prova">
+  <div class="wrap">
+    <div class="section-head">
+      <div data-i18n="proof.eyebrow" class="eyebrow rv">o que você pode conferir</div>
+      <h2 data-i18n="proof.h2" class="rv d1">Nada aqui é para acreditar.</h2>
+      <p data-i18n="proof.lede" class="lede rv d2">Esta seção só traz o que o deploy público responde agora e o que está no repositório. Dois comandos reproduzem o ciclo inteiro.</p>
+    </div>
+    <ol class="g3" style="list-style:none">
+      <li class="tile pot rv" style="--pc:var(--blue)"><p data-i18n="proof.t1" class="lbl2">Laço no ar</p><p data-i18n="proof.t1b" class="big">200 → 402</p><p data-i18n="proof.t1c" class="sub2">em <code>/v1/search</code></p><p data-i18n="proof.t1d" class="line2">a primeira chamada passa, a segunda volta 402 com <code>offerId</code> e os dois trilhos em <code>accepts</code></p></li>
+      <li class="tile pot rv d1" style="--pc:var(--teal)"><p data-i18n="proof.t2" class="lbl2">Sem cadastro</p><p data-i18n="proof.t2b" class="big">0 formulários</p><p data-i18n="proof.t2c" class="sub2">carteira de testnet descartável</p><p data-i18n="proof.t2d" class="line2"><code>POST /awall/playground/wallet</code> devolve a conta já financiada pelo friendbot</p></li>
+      <li class="tile pot rv d2" style="--pc:#4ade80"><p data-i18n="proof.t3" class="lbl2">Código aberto</p><p data-i18n="proof.t3b" class="big">49 arquivos de teste</p><p data-i18n="proof.t3c" class="sub2">licença MIT</p><p data-i18n="proof.t3d" class="line2">política, ledger, scheme Pix, liquidação na Stellar e roteiros da demo, tudo no repositório</p></li>
+    </ol>
+<pre class="mini proof-cmd"># a primeira chamada passa
+curl -s -o /dev/null -w '%{http_code}\n' \
+  'https://awall.yield2pay.com/v1/search?q=camera'
+
+# a segunda volta 402 com os termos de pagamento
+curl -s 'https://awall.yield2pay.com/v1/search?q=camera' \
+  | jq '{error, accepts: [.accepts[].scheme]}'</pre>
+    <p data-i18n="proof.fine" class="fine rv d2">Nenhum número desta seção vem de terceiro, e nenhum é de outro produto: os prêmios e clientes da Credbridge e da Yield2Pay não são prova do AWall. Os contadores de uso do deploy ficam atrás de <code>AWALL_ADMIN_TOKEN</code>, então não aparecem aqui — o que está acima qualquer pessoa reproduz com os dois comandos. O roteiro completo está em <a href="https://github.com/veetin/awall-x402/blob/main/docs/09-guia-avaliador.md" target="_blank" rel="noreferrer">docs/09-guia-avaliador.md</a>.</p>
+  </div>
+</section>
+
 <!-- ═════════ SEÇÃO: perguntas frequentes (também marcada em JSON-LD como FAQPage) ═════════ -->
 <section class="faq" id="faq" data-section="faq">
   <div class="wrap">
@@ -245,7 +269,7 @@ X-AWall-Credits-Remaining: 9999 <span class="caret"></span></code></pre>
 </main>
 <!-- índice fixo de todas as seções (aparece depois do hero e acompanha a rolagem) -->
 <div class="page-index" role="navigation" aria-label="Seções da página" data-i18n-attr="index" data-pageindex>
-  <a href="#inicio"><b>00</b> <span data-i18n="ltop">Início</span></a><a href="#manifesto"><b>01</b> <span data-i18n="l429">O 429</span></a><a href="#como"><b>02</b> <span data-i18n="lhow">Como funciona</span><em data-substep></em></a><a href="#fluxo"><b>03</b> <span data-i18n="l402">O 402</span></a><a href="#recursos"><b>04</b> <span data-i18n="lfeat">Recursos</span></a><a href="#faq"><b>05</b> <span data-i18n="lfaq">Perguntas</span></a><a href="#cta"><b>06</b> <span data-i18n="lstart">Começar</span></a>
+  <a href="#inicio"><b>00</b> <span data-i18n="ltop">Início</span></a><a href="#manifesto"><b>01</b> <span data-i18n="l429">O 429</span></a><a href="#como"><b>02</b> <span data-i18n="lhow">Como funciona</span><em data-substep></em></a><a href="#fluxo"><b>03</b> <span data-i18n="l402">O 402</span></a><a href="#recursos"><b>04</b> <span data-i18n="lfeat">Recursos</span></a><a href="#prova"><b>05</b> <span data-i18n="lproof">Prova</span></a><a href="#faq"><b>06</b> <span data-i18n="lfaq">Perguntas</span></a><a href="#cta"><b>07</b> <span data-i18n="lstart">Começar</span></a>
 </div>
 <footer><span><img src="/logo-icon.png" alt="" aria-hidden="true">AWALL · X402</span><a href="https://github.com/veetin/awall-x402" target="_blank" rel="noreferrer">OPEN SOURCE · MIT · GITHUB</a></footer>
 <script type="module" src="/src/landing/main.ts"></script>
