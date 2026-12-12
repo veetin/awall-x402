@@ -2,7 +2,9 @@
  * The same agent prompt ships in docs/09-guia-avaliador.md (Caminho 3) and in
  * the docs app (apps/landing/src/i18n.ts, SNIPPET_AGENT_PROMPT_*). Keep the
  * three copies — and the route names, credit costs and decision names — in
- * sync with awall.playground.yaml when any of them changes.
+ * sync with awall.playground.yaml when any of them changes. The build also
+ * serves this file's content as /agent.md (see crawlerFiles() in
+ * vite.config.ts), which is why there is no fourth copy.
  */
 export const AGENT_PROMPT_PT = `Você vai avaliar o AWall, um gateway reverse proxy que responde
 "402 Payment Required" — com termos de pagamento legíveis por máquina do

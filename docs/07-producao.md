@@ -437,9 +437,12 @@ ou `NaN` (limite nenhum).
 
 ### O que o crawler pede por nome
 
-`/robots.txt` e `/sitemap.xml` são arquivos do bundle do console
-(`apps/console/public/`), casados por um matcher próprio em
-`deploy/site.caddy`. Sem esse bloco eles caem no `handle` final, que é
+`/robots.txt` fica commitado em `apps/console/public/`; `/sitemap.xml`,
+`/llms.txt`, `/llms-full.txt` e `/agent.md` são emitidos no build do console
+(`crawlerFiles()` em `apps/console/vite.config.ts`), a partir das mesmas
+fontes das páginas. Os cinco são casados por um matcher próprio em
+`deploy/site.caddy`, que responde `Cache-Control: public, max-age=86400` a
+todos. Sem esse bloco eles caem no `handle` final, que é
 `reverse_proxy gateway:8402`, e um crawler pedindo `robots.txt` recebe o 404 em
 JSON de uma API de pagamento (`{"error":"route_not_configured"}`).
 
@@ -448,6 +451,18 @@ avaliador as veja é o objetivo —, e barra só `/awall/` (plano de controle,
 autenticado) e `/pay/` (checkout de uma offer, efêmero). O `sitemap.xml` lista a
 landing, a documentação, o `/login` e as dez telas do console, sem `lastmod`:
 data escrita à mão seria número que ninguém mediu.
+
+O `llms.txt` é o índice em linguagem natural — a tese, as telas do console e
+os links de código — e o `llms-full.txt` é a forma longa: README e os
+documentos de desenho concatenados. O `/agent.md` é a porta de entrada de um
+agente: o roteiro executável de avaliação do playground (o Caminho 3 de
+`docs/09-guia-avaliador.md`, da cota gratuita ao estorno), em pt-BR e inglês,
+gerado do mesmo `apps/console/src/agentPrompt.ts` que a aba Tutorial exibe.
+Os quatro gerados não ficam em `public/` de propósito: emitir no build é o
+que impede a lista de páginas e o prompt de envelhecer sozinhos. O
+`/agent.md` fica fora do `sitemap.xml` pela mesma razão: o sitemap lista
+páginas, e ele é arquivo de instrução para agente, descoberto pelo
+`llms.txt`.
 
 As dez telas precisam estar no matcher `@console` do mesmo arquivo, ou o deep
 link anunciado no sitemap cai no gateway. `/tutorial` faltava.

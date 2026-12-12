@@ -367,7 +367,9 @@ parágrafo de explicação. No fim, o prompt de agente pronto para colar — o m
 do Caminho 3 de `docs/09-guia-avaliador.md` e da documentação
 (`SNIPPET_AGENT_PROMPT_*` em `apps/landing/src/i18n.ts`), copiado para
 `src/agentPrompt.ts` do console porque os apps são bundles separados; as três
-cópias precisam acompanhar o `awall.playground.yaml` à mão.
+cópias precisam acompanhar o `awall.playground.yaml` à mão. O mesmo arquivo
+alimenta o `/agent.md` que o build emite — gerado, não copiado, então não é
+uma quarta cópia.
 
 O acesso é por três portas: o item Tutorial na navegação lateral, o botão "Como
 funciona?" no título da tela Ao vivo, e o modal de boas-vindas — exibido uma vez

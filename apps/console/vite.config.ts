@@ -3,6 +3,7 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import { fileURLToPath } from "node:url";
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
+import { AGENT_PROMPT_EN, AGENT_PROMPT_PT } from "./src/agentPrompt";
 import { CONSOLE_SCREENS, PUBLIC_ORIGIN, REPO_URL, SCREEN_INFO, SITE_PAGES } from "./src/site";
 
 /**
@@ -155,6 +156,10 @@ para qualquer tela abre a tela, sem passar pelo login.
 ${pages[2]}
 ${screens.join("\n")}
 
+## Agentes
+
+${line("agent.md", "/agent.md", "roteiro executável de avaliação do playground: o checklist de 10 passos que leva um agente da cota gratuita ao estorno, em pt-BR e inglês")}
+
 ## Código
 
 - [Repositório no GitHub](${REPO_URL}): a política de exemplo, os pacotes do gateway e os documentos de desenho em \`docs/\`
@@ -178,6 +183,35 @@ está marcado como exemplo.
     return `${head}${parts.join("\n---\n\n")}`;
   };
 
+  /**
+   * `/agent.md` is the front door for an agent that reaches the domain: the
+   * Caminho 3 evaluation runbook, as plain text. Emitted from
+   * `agentPrompt.ts` — the copy the tutorial tab and this file share — so it
+   * cannot drift from the prompt a reader pastes.
+   */
+  const agentMd = (): string => `# AWall — instruções para agentes
+
+A porta de entrada de um agente no playground do AWall: o roteiro
+executável de avaliação (o Caminho 3 de \`docs/09-guia-avaliador.md\`) em
+texto puro, da cota gratuita ao estorno. A URL base pública é
+${PUBLIC_ORIGIN} — ela aparece como BASE no roteiro abaixo.
+
+A versão em português vem primeiro; a mesma lista em inglês fecha o
+arquivo.
+
+## Português
+
+${AGENT_PROMPT_PT}
+
+---
+
+## English
+
+The same evaluation runbook, in English.
+
+${AGENT_PROMPT_EN}
+`;
+
   return {
     name: "awall-crawler-files",
     apply: "build",
@@ -186,6 +220,7 @@ está marcado como exemplo.
         ["sitemap.xml", sitemap()],
         ["llms.txt", llms()],
         ["llms-full.txt", llmsFull()],
+        ["agent.md", agentMd()],
       ] as const) {
         this.emitFile({ type: "asset", fileName, source });
       }
