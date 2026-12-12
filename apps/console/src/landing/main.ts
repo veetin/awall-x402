@@ -174,8 +174,11 @@ if (starCanvas && storySection && !reduced.matches && innerWidth >= STARS_MIN_WI
   starCanvas?.remove();
 }
 
+// The dust is the second decorative canvas, and the same rule applies: under
+// reduced motion the layer goes away instead of freezing.
 const dustCanvas = $<HTMLCanvasElement>(".bg-dust");
-if (dustCanvas) mountDust(dustCanvas);
+if (dustCanvas && !reduced.matches) mountDust(dustCanvas);
+else dustCanvas?.remove();
 
 /* ------------------------------------------------------------------------ */
 /* Recursos                                                                 */

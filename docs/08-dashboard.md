@@ -56,9 +56,11 @@ removido. O bundle de entrada da landing fica em 33 KB; o chunk das estrelas,
 que o celular não baixa, tem 459 KB. Por cima dele, uma camada 2D mais tênue
 (`src/landing/dust.ts`) espalha pela página inteira a mesma poeira que deriva
 no `liveflow.ts`: pontos cinza miúdos, de alfa baixo, andando devagar para a
-direita. Com `prefers-reduced-motion` as duas camadas param: as cenas viram
-quadros fixos e a poeira vira pontos parados. Se o navegador não tem WebGL, o
-canvas das estrelas é removido e a página segue só com a poeira. Os blocos de
+direita. Com `prefers-reduced-motion` as duas camadas de canvas decorativo não
+são montadas — o `bg-particles` e o `bg-dust` saem do DOM, em vez de congelar —
+e as cenas com dado viram quadros fixos. O `bg-glow` e as `scanlines` ficam:
+são gradiente em CSS, sem movimento. Se o navegador não tem WebGL, o canvas das
+estrelas é removido e a página segue só com a poeira. Os blocos de
 terminal do protocolo (`pre.term-big`, `src/landing/typing.ts`) digitam o
 conteúdo uma vez quando entram na tela — a aba "accepts" digita na primeira vez
 em que é aberta — reservando a altura final para não empurrar o layout; com
