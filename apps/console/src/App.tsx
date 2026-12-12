@@ -268,33 +268,31 @@ export function App() {
             <path d="M6 6l12 12M18 6 6 18" />
           </svg>
         </button>
-        <button
-          type="button"
+        <TabLink
+          path={`/${DEFAULT_TAB}`}
           className="console-brand"
-          onClick={() => {
-            menu.close();
-            go(`/${DEFAULT_TAB}`);
-          }}
-          aria-label={t.shell.brandAria}
+          ariaLabel={t.shell.brandAria}
+          onNavigate={menu.close}
         >
           <BrandMark />
-          <span>AWall</span>        </button>
+          <span>AWall</span>
+        </TabLink>
 
+        {/* Real links, one per screen: a crawler has something to follow and
+            the reader can open a tab in the background. The click still
+            routes in the client. */}
         <nav className="console-nav" aria-label={t.shell.navAria}>
           {TABS.map((id) => (
-            <button
+            <TabLink
               key={id}
-              type="button"
+              path={`/${id}`}
               title={t.tabs[id]}
-              aria-current={location.tab === id || (id === "identities" && location.tab === "identity") ? "page" : undefined}
-              onClick={() => {
-                menu.close();
-                go(`/${id}`);
-              }}
+              current={location.tab === id || (id === "identities" && location.tab === "identity")}
+              onNavigate={menu.close}
             >
               <NavIcon name={id} />
               <span>{t.tabs[id]}</span>
-            </button>
+            </TabLink>
           ))}
         </nav>
 
