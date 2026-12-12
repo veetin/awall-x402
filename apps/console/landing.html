@@ -22,7 +22,7 @@
 <div class="scanlines" aria-hidden="true"></div>
 <nav>
   <a class="logo" href="#"><img src="/logo-icon.png" alt="" aria-hidden="true">AWall</a>
-  <div class="links"><a data-i18n="l429" href="#manifesto">O 429</a><a data-i18n="lhow" href="#como">Como funciona</a><a data-i18n="l402" href="#fluxo">O 402</a><a data-i18n="lfeat" href="#recursos">Recursos</a><a data-i18n="lstart" href="#cta">Começar</a></div>
+  <div class="links"><a data-i18n="l429" href="#manifesto">O 429</a><a data-i18n="lhow" href="#como">Como funciona</a><a data-i18n="l402" href="#fluxo">O 402</a><a data-i18n="lfeat" href="#recursos">Recursos</a><a data-i18n="lfaq" href="#faq">Perguntas</a><a data-i18n="lstart" href="#cta">Começar</a></div>
   <div class="right"><div class="lang-switch" role="group" aria-label="Idioma" data-i18n-attr="lang"><button type="button" data-lang="pt" aria-pressed="true">PT</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div><a class="in nav-cta" href="/documentacao/" aria-label="Documentação e playground" title="Documentação e playground" data-i18n-attr="docs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2.5Z"/><path d="M8 7h7M8 11h5"/></svg><span data-i18n="docs">Documentação e playground</span></a></div>
 </nav>
 <main>
@@ -208,6 +208,27 @@ X-AWall-Credits-Remaining: 9999 <span class="caret"></span></code></pre>
   </div>
 </section>
 
+<!-- ═════════ SEÇÃO: perguntas frequentes (também marcada em JSON-LD como FAQPage) ═════════ -->
+<section class="faq" id="faq" data-section="faq">
+  <div class="wrap">
+    <div class="section-head">
+      <div data-i18n="faq.eyebrow" class="eyebrow rv">perguntas frequentes</div>
+      <h2 data-i18n="faq.h2" class="rv d1">O que costumam perguntar.</h2>
+      <p data-i18n="faq.lede" class="lede rv d2">As dúvidas que aparecem antes de colocar o gateway na frente de uma API.</p>
+    </div>
+    <div class="faq-list rv d2" data-faq>
+      <article class="qa"><h3 data-i18n="faq.q1">O que o AWall faz?</h3><p data-i18n="faq.a1">Ele fica na frente da sua API como reverse proxy. Dentro da cota gratuita, a requisição passa para a origin. Acima dela, em vez de <code>429 Too Many Requests</code>, o gateway responde <code>402 Payment Required</code> com os termos de pagamento do protocolo x402.</p></article>
+      <article class="qa"><h3 data-i18n="faq.q2">Preciso mudar o código da minha API?</h3><p data-i18n="faq.a2">Não. Cota, cobrança, liquidação e ledger ficam no gateway. A origin continua recebendo requisições normais, sem SDK de pagamento e sem saber que o pagamento existe.</p></article>
+      <article class="qa"><h3 data-i18n="faq.q3">Quem paga, e por qual trilho?</h3><p data-i18n="faq.a3">Dois trilhos no mesmo <code>accepts</code>: um agente com carteira paga sozinho em USDC ou XLM na Stellar, pelo scheme <code>exact</code>; uma pessoa paga o mesmo pacote por Pix, pela AbacatePay, com QR na tela. O crédito cai na mesma identidade.</p></article>
+      <article class="qa"><h3 data-i18n="faq.q4">Como é o preço?</h3><p data-i18n="faq.a4">Por pacote de créditos, não por requisição. A política padrão de <code>awall.yaml</code> dá 100 créditos por minuto de cota gratuita e vende 10.000 créditos por 0,50 USDC, o equivalente em XLM ou R$ 2,90. O preço do pacote sobe até 3× para quem abusa, e o multiplicador vem no 402.</p></article>
+      <article class="qa"><h3 data-i18n="faq.q5">E se a minha API falhar depois do pagamento?</h3><p data-i18n="faq.a5">O crédito volta. O ledger é só de inclusão: se a origin responde <code>5xx</code>, o gateway lança o estorno da chamada na mesma transação. Ninguém precisa abrir chamado.</p></article>
+      <article class="qa"><h3 data-i18n="faq.q6">Em que rede e em que ativo, e isso mexe com dinheiro real?</h3><p data-i18n="faq.a6">Em <code>stellar:testnet</code>, em USDC (contrato SEP-41 em Soroban, 7 decimais) ou em XLM, e em BRL no Pix. Nada é dinheiro real: o XLM vem do friendbot e o USDC é de testnet. O Pix não está ativo no playground: a entrada <code>pix</code> aparece no 402, mas sem QR Code e sem como ser paga.</p></article>
+      <article class="qa"><h3 data-i18n="faq.q7">Posso testar sem me cadastrar?</h3><p data-i18n="faq.a7">Pode. O playground é público e o próprio agente se autoprovisiona: <code>POST /awall/playground/wallet</code> devolve uma carteira descartável de testnet, contida pelos limites do faucet. O roteiro <code>scripts/playground.sh</code> roda a mesma prova ponta a ponta contra a URL pública.</p></article>
+      <article class="qa"><h3 data-i18n="faq.q8">O código é aberto?</h3><p data-i18n="faq.a8">É. Licença MIT, repositório público no GitHub, incluindo a política, o ledger, o scheme Pix e os roteiros da demonstração.</p></article>
+    </div>
+  </div>
+</section>
+
 <!-- ═════════ SEÇÃO: fechamento (página antiga) ═════════ -->
 <section class="close" id="cta" data-section="fechamento">
 <pre class="banner" aria-hidden="true" data-scramble>██╗  ██╗ ██╗  ██╗ ██████╗ ██████╗
@@ -224,7 +245,7 @@ X-AWall-Credits-Remaining: 9999 <span class="caret"></span></code></pre>
 </main>
 <!-- índice fixo de todas as seções (aparece depois do hero e acompanha a rolagem) -->
 <div class="page-index" role="navigation" aria-label="Seções da página" data-i18n-attr="index" data-pageindex>
-  <a href="#inicio"><b>00</b> <span data-i18n="ltop">Início</span></a><a href="#manifesto"><b>01</b> <span data-i18n="l429">O 429</span></a><a href="#como"><b>02</b> <span data-i18n="lhow">Como funciona</span><em data-substep></em></a><a href="#fluxo"><b>03</b> <span data-i18n="l402">O 402</span></a><a href="#recursos"><b>04</b> <span data-i18n="lfeat">Recursos</span></a><a href="#cta"><b>05</b> <span data-i18n="lstart">Começar</span></a>
+  <a href="#inicio"><b>00</b> <span data-i18n="ltop">Início</span></a><a href="#manifesto"><b>01</b> <span data-i18n="l429">O 429</span></a><a href="#como"><b>02</b> <span data-i18n="lhow">Como funciona</span><em data-substep></em></a><a href="#fluxo"><b>03</b> <span data-i18n="l402">O 402</span></a><a href="#recursos"><b>04</b> <span data-i18n="lfeat">Recursos</span></a><a href="#faq"><b>05</b> <span data-i18n="lfaq">Perguntas</span></a><a href="#cta"><b>06</b> <span data-i18n="lstart">Começar</span></a>
 </div>
 <footer><span><img src="/logo-icon.png" alt="" aria-hidden="true">AWALL · X402</span><a href="https://github.com/veetin/awall-x402" target="_blank" rel="noreferrer">OPEN SOURCE · MIT · GITHUB</a></footer>
 <script type="module" src="/src/landing/main.ts"></script>

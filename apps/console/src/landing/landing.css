@@ -215,3 +215,11 @@ section{scroll-margin-top:66px}
 .nav-cta{white-space:nowrap;display:inline-flex;align-items:center;gap:7px}.nav-cta svg{width:15px;height:15px;flex-shrink:0;display:none}
 @media (max-width:640px){.right{gap:10px}.right .nav-cta{padding:0;width:32px;height:32px;justify-content:center}.nav-cta svg{display:block}.nav-cta span{display:none}}
 @media (max-width:520px){nav{padding:12px 14px}.lang-switch button{padding:4px 7px}}
+
+
+/* ── perguntas frequentes ── */
+.faq-list{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.qa{border:1px solid var(--line);border-radius:14px;padding:20px 22px;background:rgba(12,12,14,.45)}
+.qa h3{font-size:17px;font-weight:600;line-height:1.35;letter-spacing:-.01em}
+.qa p{color:var(--mut);font-size:15px;line-height:1.7;margin-top:10px}
+@media (max-width:900px){.faq-list{grid-template-columns:1fr}}
