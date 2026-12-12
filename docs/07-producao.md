@@ -435,6 +435,21 @@ valor vazio conta como ausente, e um valor que não é inteiro positivo (`1MB`,
 `0`) derruba a subida com o nome da variável, em vez de virar `0` (recusa tudo)
 ou `NaN` (limite nenhum).
 
+### Cabeçalhos de base
+
+O bloco `header` de `deploy/site.caddy` responde três cabeçalhos em toda
+resposta do domínio, estático ou API, o 402 incluído:
+
+| Cabeçalho | Valor | Para quê |
+| --- | --- | --- |
+| `Strict-Transport-Security` | `max-age=31536000; includeSubDomains` | o navegador nunca volta a tentar `http://` |
+| `X-Content-Type-Options` | `nosniff` | o `Content-Type` declarado é o que vale |
+| `Referrer-Policy` | `strict-origin-when-cross-origin` | caminho e query não vazam para terceiros |
+
+Sem `preload`: a lista é porta de mão única para o domínio inteiro, que carrega
+mais do que o gateway. Sem CSP: o bundle tem estilo inline que precisa ser
+auditado primeiro, e isso não cabe neste escopo.
+
 ### Cache dos estáticos
 
 O Vite grava o hash do conteúdo no nome de cada asset, então arquivo mudado

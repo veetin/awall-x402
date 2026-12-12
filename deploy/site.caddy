@@ -17,6 +17,18 @@
 	# in sync with the public domain.
 	root * /srv/console
 
+	# Baseline headers on every response, the API and the 402 included. None
+	# of the three collides with a header a route or the gateway sets.
+	#
+	# No HSTS preload: the list is a one-way door for the whole domain, and
+	# this one carries more than the gateway. No CSP either, which would need
+	# the bundle's inline styles audited first and is not this change.
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+	}
+
 	# The same bound the gateway enforces (AWALL_MAX_BODY_BYTES), applied at
 	# the edge so an oversized body is refused on the client side of the
 	# proxy. A declared Content-Length over the limit is refused before a
