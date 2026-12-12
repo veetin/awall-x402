@@ -435,6 +435,23 @@ valor vazio conta como ausente, e um valor que não é inteiro positivo (`1MB`,
 `0`) derruba a subida com o nome da variável, em vez de virar `0` (recusa tudo)
 ou `NaN` (limite nenhum).
 
+### O que o crawler pede por nome
+
+`/robots.txt` e `/sitemap.xml` são arquivos do bundle do console
+(`apps/console/public/`), casados por um matcher próprio em
+`deploy/site.caddy`. Sem esse bloco eles caem no `handle` final, que é
+`reverse_proxy gateway:8402`, e um crawler pedindo `robots.txt` recebe o 404 em
+JSON de uma API de pagamento (`{"error":"route_not_configured"}`).
+
+O `robots.txt` libera o site inteiro, as telas do console incluídas — que o
+avaliador as veja é o objetivo —, e barra só `/awall/` (plano de controle,
+autenticado) e `/pay/` (checkout de uma offer, efêmero). O `sitemap.xml` lista a
+landing, a documentação, o `/login` e as dez telas do console, sem `lastmod`:
+data escrita à mão seria número que ninguém mediu.
+
+As dez telas precisam estar no matcher `@console` do mesmo arquivo, ou o deep
+link anunciado no sitemap cai no gateway. `/tutorial` faltava.
+
 ### Cabeçalhos de base
 
 O bloco `header` de `deploy/site.caddy` responde três cabeçalhos em toda
