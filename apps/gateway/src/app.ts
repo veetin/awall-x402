@@ -623,7 +623,14 @@ export function createApp(config: GatewayConfig, initialPolicy: Policy, deps: Ga
           exactAssets: policy.payment.exact_assets,
         });
         offer = await createPixCharge(db, pix, offer);
-        const required = buildPaymentRequired(c.req.url, offer, config, prefix);
+        // c.req.url carries the socket scheme (http behind the edge proxy);
+        // the resource URL is rebuilt on the public base, like statusUrl.
+        const required = buildPaymentRequired(
+          `${config.publicBaseUrl}${input.path}${input.search}`,
+          offer,
+          config,
+          prefix,
+        );
         const tracked = await track({
           identityId: identity.id,
           requestId,
