@@ -195,7 +195,7 @@ armadilha envolvida.
 
 - `Refs: #12` quando o commit avança a issue.
 - `Closes #12` quando a conclui. O GitHub fecha a issue sozinho quando o commit
-  ou o PR entra em `master`, então só use `Closes` quando a issue realmente
+  ou o PR entra em `main`, então só use `Closes` quando a issue realmente
   termina ali.
 - Atribuição de agente, quando houver, vai por último.
 
@@ -213,7 +213,7 @@ o fechamento automático vem do `Closes #n` no commit ou no PR, não do nome da
 branch.
 
 Sem issue (coisa pequena e isolada), use `chore/<slug>`. Nunca trabalhe direto em
-`master`.
+`main`.
 
 ### Um commit, uma mudança
 
