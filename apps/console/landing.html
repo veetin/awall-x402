@@ -7,6 +7,116 @@
 <meta name="description" content="AWall troca o 429 Too Many Requests por 402 Payment Required: acima da cota gratuita, o agente paga sozinho em USDC ou XLM na Stellar, ou uma pessoa paga por Pix ou cripto, e o trabalho continua.">
 <meta name="theme-color" content="#08090d">
 <link rel="icon" type="image/png" href="/logo-icon.png">
+<link rel="canonical" href="https://awall.yield2pay.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AWall">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:url" content="https://awall.yield2pay.com/">
+<meta property="og:title" content="AWall — o 429 virou um preço">
+<meta property="og:description" content="Para quem publica APIs: acima da cota gratuita o AWall responde 402 Payment Required (x402) em vez de 429. Agentes pagam sozinhos em USDC ou XLM na Stellar, pessoas pagam por Pix, e a API não muda uma linha.">
+<meta property="og:image" content="https://awall.yield2pay.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="AWall: quando a cota acaba, sua API cobra. 429 Too Many Requests vira 402 Payment Required.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="AWall — o 429 virou um preço">
+<meta name="twitter:description" content="Acima da cota gratuita, o gateway responde 402 Payment Required em vez de 429. O agente paga sozinho na Stellar, a pessoa paga por Pix.">
+<meta name="twitter:image" content="https://awall.yield2pay.com/og.png">
+<!-- Dado estruturado estático: o crawler precisa dele sem esperar script.
+     O FAQPage abaixo repete, em texto puro, as perguntas da seção #faq;
+     `src/landing-structured-data.test.ts` falha se os dois divergirem. -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "AWall",
+  "alternateName": "AWall x402",
+  "applicationCategory": "DeveloperApplication",
+  "applicationSubCategory": "API gateway",
+  "operatingSystem": "Linux, macOS, Windows (Node 22)",
+  "url": "https://awall.yield2pay.com/",
+  "image": "https://awall.yield2pay.com/og.png",
+  "inLanguage": "pt-BR",
+  "description": "Gateway reverse proxy que responde 402 Payment Required (x402) no lugar de 429 Too Many Requests: acima da cota gratuita o agente paga sozinho em USDC ou XLM na Stellar, ou uma pessoa paga por Pix, e a requisição continua.",
+  "license": "https://opensource.org/licenses/MIT",
+  "isAccessibleForFree": true,
+  "codeRepository": "https://github.com/veetin/awall-x402",
+  "softwareHelp": "https://awall.yield2pay.com/documentacao/"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "inLanguage": "pt-BR",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "O que o AWall faz?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Ele fica na frente da sua API como reverse proxy. Dentro da cota gratuita, a requisição passa para a origin. Acima dela, em vez de 429 Too Many Requests, o gateway responde 402 Payment Required com os termos de pagamento do protocolo x402."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Preciso mudar o código da minha API?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Não. Cota, cobrança, liquidação e ledger ficam no gateway. A origin continua recebendo requisições normais, sem SDK de pagamento e sem saber que o pagamento existe."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Quem paga, e por qual trilho?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Dois trilhos no mesmo accepts: um agente com carteira paga sozinho em USDC ou XLM na Stellar, pelo scheme exact; uma pessoa paga o mesmo pacote por Pix, pela AbacatePay, com QR na tela. O crédito cai na mesma identidade."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Como é o preço?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Por pacote de créditos, não por requisição. A política padrão de awall.yaml dá 100 créditos por minuto de cota gratuita e vende 10.000 créditos por 0,50 USDC, o equivalente em XLM ou R$ 2,90. O preço do pacote sobe até 3× para quem abusa, e o multiplicador vem no 402."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "E se a minha API falhar depois do pagamento?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "O crédito volta. O ledger é só de inclusão: se a origin responde 5xx, o gateway lança o estorno da chamada na mesma transação. Ninguém precisa abrir chamado."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Em que rede e em que ativo, e isso mexe com dinheiro real?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Em stellar:testnet, em USDC (contrato SEP-41 em Soroban, 7 decimais) ou em XLM, e em BRL no Pix. Nada é dinheiro real: o XLM vem do friendbot e o USDC é de testnet. O Pix não está ativo no playground: a entrada pix aparece no 402, mas sem QR Code e sem como ser paga."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Posso testar sem me cadastrar?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Pode. O playground é público e o próprio agente se autoprovisiona: POST /awall/playground/wallet devolve uma carteira descartável de testnet, contida pelos limites do faucet. O roteiro scripts/playground.sh roda a mesma prova ponta a ponta contra a URL pública."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "O código é aberto?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "É. Licença MIT, repositório público no GitHub, incluindo a política, o ledger, o scheme Pix e os roteiros da demonstração."
+      }
+    }
+  ]
+}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
