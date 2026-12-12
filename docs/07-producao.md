@@ -435,6 +435,51 @@ valor vazio conta como ausente, e um valor que não é inteiro positivo (`1MB`,
 `0`) derruba a subida com o nome da variável, em vez de virar `0` (recusa tudo)
 ou `NaN` (limite nenhum).
 
+### O que o crawler pede por nome
+
+`/robots.txt`, `/sitemap.xml`, `/llms.txt` e `/llms-full.txt` são gerados pelo
+build do console na raiz do bundle; o conteúdo e a fonte de cada um estão em
+`docs/08-dashboard.md`. Na borda eles entram no matcher `@static` de
+`deploy/site.caddy`, **antes** do `handle` final: sem isso caem no
+`reverse_proxy gateway:8402` e um crawler pedindo `robots.txt` recebe o 404 em
+JSON de uma API de pagamento (`{"error":"route_not_configured"}`). Ficam no
+mesmo bloco dos favicons porque têm nome fixo entre deploys — um dia de cache
+com revalidação, nunca o ano imutável dos assets com hash.
+
+As dez telas do console precisam estar no matcher `@console` do mesmo arquivo,
+ou o deep link anunciado no sitemap cai no gateway. `/tutorial` faltava.
+
+### Cabeçalhos de base
+
+O bloco `header` de `deploy/site.caddy` responde três cabeçalhos em toda
+resposta do domínio, estático ou API, o 402 incluído:
+
+| Cabeçalho | Valor | Para quê |
+| --- | --- | --- |
+| `Strict-Transport-Security` | `max-age=31536000; includeSubDomains` | o navegador nunca volta a tentar `http://` |
+| `X-Content-Type-Options` | `nosniff` | o `Content-Type` declarado é o que vale |
+| `Referrer-Policy` | `strict-origin-when-cross-origin` | caminho e query não vazam para terceiros |
+
+Sem `preload`: a lista é porta de mão única para o domínio inteiro, que carrega
+mais do que o gateway. Sem CSP: o bundle tem estilo inline que precisa ser
+auditado primeiro, e isso não cabe neste escopo.
+
+### Cache dos estáticos
+
+O Vite grava o hash do conteúdo no nome de cada asset, então arquivo mudado
+chega com nome novo e o antigo pode ficar guardado para sempre. `deploy/site.caddy`
+separa os dois casos:
+
+| Caminho | `Cache-Control` | Por quê |
+| --- | --- | --- |
+| `/assets/*` | `public, max-age=31536000, immutable` | nome com hash: imutável |
+| `/favicon*`, `/logo*.png` | `public, max-age=86400` | nome fixo entre deploys |
+| HTML (`/`, `/landing`, `/documentacao/`, rotas do console) | nenhum | é quem aponta para o hash novo |
+
+Cache longo no HTML serviria o hash antigo depois de um deploy, então ele fica
+de fora de propósito. A compressão (`br`, `gzip`) é a do Caddy e não depende
+dessa configuração.
+
 ### Com o Traefik do Coolify na frente
 
 No deploy do Coolify existe um segundo proxy antes do Caddy: o Traefik que o

@@ -4,10 +4,26 @@ import { mountDust } from "./dust";
 import { Flow } from "./flow";
 import { mountLang } from "./i18n";
 import { mountRefund } from "./refund";
-import { mountStars } from "./stars";
 import { typeOnScroll } from "./typing";
 
 const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+/**
+ * Narrowest viewport the WebGL field is mounted on. Below it the page is read
+ * on a phone, where the three.js chunk and its 26k particles are what blocks
+ * the main thread. The same 820px `stars.ts` itself calls mobile.
+ */
+const STARS_MIN_WIDTH = 820;
+
+/** Run after the browser is done with the first paint, never before it. */
+function whenIdle(run: () => void): void {
+  if ("requestIdleCallback" in window) {
+    window.requestIdleCallback(() => run(), { timeout: 3000 });
+    return;
+  }
+  // Safari before 16.4: a timeout after load is the same idea, coarser.
+  addEventListener("load", () => setTimeout(run, 200), { once: true });
+}
 
 // Before anything reads the copy: the typing terminals capture their text on mount.
 mountLang();
@@ -144,11 +160,25 @@ addEventListener("scroll", syncIndex, { passive: true });
 addEventListener("resize", syncIndex);
 syncIndex();
 
+// The star field is decoration and three.js is the heaviest thing the page
+// could download, so it is never part of the first paint: the chunk is
+// fetched once the browser goes idle, and not at all on a phone or under
+// reduced motion. A viewport that grows past the threshold after load keeps
+// the static background: the field is not worth a second decision point.
 const starCanvas = $<HTMLCanvasElement>(".bg-particles");
-if (starCanvas && storySection) mountStars(starCanvas, storySection, reduced);
+if (starCanvas && storySection && !reduced.matches && innerWidth >= STARS_MIN_WIDTH) {
+  whenIdle(() => {
+    void import("./stars").then(({ mountStars }) => mountStars(starCanvas, storySection, reduced));
+  });
+} else {
+  starCanvas?.remove();
+}
 
+// The dust is the second decorative canvas, and the same rule applies: under
+// reduced motion the layer goes away instead of freezing.
 const dustCanvas = $<HTMLCanvasElement>(".bg-dust");
-if (dustCanvas) mountDust(dustCanvas);
+if (dustCanvas && !reduced.matches) mountDust(dustCanvas);
+else dustCanvas?.remove();
 
 /* ------------------------------------------------------------------------ */
 /* Recursos                                                                 */

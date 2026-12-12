@@ -1,7 +1,7 @@
 /**
  * A second, quieter particle layer behind the whole page: the same dust that
  * drifts sideways through the live scene (`liveflow.ts`), spread over the
- * viewport instead of a stage. Under reduced motion the dots keep still.
+ * viewport instead of a stage. Under reduced motion the layer is dropped.
  */
 
 import { fitCanvas, trackVisible } from "./dom";
@@ -12,6 +12,11 @@ const COLOR = "90,95,110";
 const ALPHA = 0.35;
 /** Pixels per second, the same drift the live scene uses. */
 const DRIFT = 6;
+
+/** Whether the reader asked the system for less movement. */
+export function reducedMotion(): boolean {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
 
 export type DustOptions = {
   /** rgb triplets a dot is drawn with; one is picked per dot. */
@@ -30,13 +35,16 @@ export function mountDust(canvas: HTMLCanvasElement, opts: DustOptions = {}): ()
   const tints = opts.tints ?? [COLOR];
   const alpha = opts.alpha ?? ALPHA;
   const scale = opts.scale ?? 0;
+  // Reduced motion drops the layer instead of freezing it: the dust carries
+  // no information, and a frozen field is still one more painted canvas over
+  // the text. The node is left to the caller, which may be React.
+  if (reducedMotion()) return () => {};
   const context = canvas.getContext("2d");
   if (context === null) {
     canvas.remove();
     return () => {};
   }
   const ctx: CanvasRenderingContext2D = context;
-  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
   const visible = trackVisible(canvas);
 
   let width = 0;
@@ -44,7 +52,6 @@ export function mountDust(canvas: HTMLCanvasElement, opts: DustOptions = {}): ()
   let dots: Dot[] = [];
   let raf = 0;
   let t = 0;
-  let still = false;
   let last = performance.now();
 
   function draw(time: number): void {
@@ -83,14 +90,6 @@ export function mountDust(canvas: HTMLCanvasElement, opts: DustOptions = {}): ()
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     if (document.hidden || !visible.visible) return;
-    if (reduced.matches) {
-      if (!still) {
-        still = true;
-        draw(0);
-      }
-      return;
-    }
-    still = false;
     t += dt;
     draw(t);
   }

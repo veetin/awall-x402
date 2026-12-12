@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import QRCode from "qrcode";
 import {
   admin,
@@ -45,6 +45,11 @@ import {
   type FlowTrail,
 } from "./flow";
 
+/**
+ * The screens, in the order the sidebar lists them. Same list as
+ * `CONSOLE_ROUTES` in `src/crawler/files.ts`, which the sitemap and `llms.txt`
+ * are generated from, and as the `@console` matcher in `deploy/site.caddy`.
+ */
 const TABS = [
   "live",
   "flow",
@@ -59,6 +64,16 @@ const TABS = [
 ] as const;
 
 type TabId = (typeof TABS)[number];
+
+/**
+ * Where a session lands, and where an unknown path falls back to. `requests`
+ * reads from the database and shows the past; `live` is fed by SSE only and
+ * never replays it, so opening there greets a first visit with an empty panel.
+ */
+const DEFAULT_TAB: TabId = "requests";
+
+/** Tabs that read history from the database, named by the empty `Live` panel. */
+const HISTORY_TABS: readonly TabId[] = ["requests", "revenue", "identities", "payments"];
 
 type Tab = TabId | "identity" | "pay" | "login";
 
@@ -80,12 +95,61 @@ function readLocation(): Location {
   if (identity?.[1]) return { tab: "identity", identityId: decodeURIComponent(identity[1]) };
   const name = path.slice(1);
   const known = TABS.some((id) => id === name);
-  return { tab: known ? (name as Tab) : "live" };
+  return { tab: known ? (name as Tab) : DEFAULT_TAB };
 }
 
 function go(path: string): void {
   window.history.pushState(null, "", `${BASE}${path}`);
   window.dispatchEvent(new PopStateEvent("popstate"));
+}
+
+/** The href an internal path is served under, so `<a>` targets match the routes. */
+function href(path: string): string {
+  return `${BASE}${path}`;
+}
+
+/**
+ * Internal navigation as a real `<a href>`: a crawler finds a link to follow
+ * and the reader keeps middle click and "open in new tab". A plain left click
+ * stays in the SPA.
+ */
+function TabLink({
+  path,
+  children,
+  className,
+  title,
+  current,
+  ariaLabel,
+  onNavigate,
+}: {
+  path: string;
+  children: React.ReactNode;
+  className?: string;
+  title?: string;
+  current?: boolean;
+  ariaLabel?: string;
+  onNavigate?: () => void;
+}) {
+  return (
+    <a
+      href={href(path)}
+      className={className}
+      title={title}
+      aria-label={ariaLabel}
+      aria-current={current ? "page" : undefined}
+      onClick={(event) => {
+        // Anything that is not a plain left click belongs to the browser.
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+          return;
+        }
+        event.preventDefault();
+        onNavigate?.();
+        go(path);
+      }}
+    >
+      {children}
+    </a>
+  );
 }
 
 export function App() {
@@ -100,6 +164,17 @@ export function App() {
   const [walletNotTestnet, setWalletNotTestnet] = useState(false);
   /** The login-time tutorial prompt. Set by `handleSignedIn`, so it shows once per login. */
   const [showOnboarding, setShowOnboarding] = useState(false);
+  /** A playground sign-in that the gateway refused: the login screen takes over. */
+  const [demoSignInFailed, setDemoSignInFailed] = useState(false);
+
+  /**
+   * On a playground build the credential is baked into the public bundle, so
+   * a deep link can open the screen it names instead of bouncing to `/login`.
+   * The control plane is read-only there and the console says so, so this
+   * publishes nothing that was not already published.
+   */
+  const demo = demoCredentials();
+  const openByDeepLink = demo !== null && !demoSignInFailed;
 
   useEffect(() => {
     const sync = () => setLocation(readLocation());
@@ -169,20 +244,53 @@ export function App() {
     setShowOnboarding(true);
   }, []);
 
+  // A deep link into a playground build signs in where it stands: the URL the
+  // agent was handed is the URL that answers. No onboarding modal here, which
+  // belongs to the one-click button on `/login`.
+  useEffect(() => {
+    if (checkout || user !== null || demo === null || demoSignInFailed) return;
+    if (location.tab === "login") return;
+    let cancelled = false;
+    void signIn(demo.username, demo.password)
+      .then(async (result) => {
+        if (cancelled) return;
+        if (!result.ok) {
+          setDemoSignInFailed(true);
+          return;
+        }
+        const me = await whoami().catch(() => null);
+        if (cancelled) return;
+        setReadOnlyControl(me?.readOnlyControl);
+        setUser(me?.user ?? result.user);
+      })
+      .catch(() => {
+        if (!cancelled) setDemoSignInFailed(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [checkout, user, demo?.username, demo?.password, demoSignInFailed, location.tab]);
+
   // The URL follows the session: no session means `/login`, and a session
   // means anything but. Navigation is a side effect, so it is not done while
-  // rendering.
+  // rendering. The deep-link path above keeps the URL it was given.
   useEffect(() => {
     if (checkout || user === undefined) return;
-    if (user === null && location.tab !== "login") go("/login");
-    if (user !== null && location.tab === "login") go("/live");
-  }, [checkout, user, location.tab]);
+    if (user === null && location.tab !== "login" && !openByDeepLink) go("/login");
+    if (user !== null && location.tab === "login") go(`/${DEFAULT_TAB}`);
+  }, [checkout, user, location.tab, openByDeepLink]);
 
   if (location.tab === "pay" && location.offerId) {
     return <Checkout offerId={location.offerId} t={t} lang={lang} onLangChange={setLang} />;
   }
 
   if (user === undefined) {
+    return <p className="empty">{t.common.loading}</p>;
+  }
+
+  // No session yet, but a deep link into a playground build is signing in:
+  // the screen it named is one render away.
+  if (user === null && openByDeepLink && location.tab !== "login") {
     return <p className="empty">{t.common.loading}</p>;
   }
 
@@ -209,33 +317,31 @@ export function App() {
             <path d="M6 6l12 12M18 6 6 18" />
           </svg>
         </button>
-        <button
-          type="button"
+        <TabLink
+          path={`/${DEFAULT_TAB}`}
           className="console-brand"
-          onClick={() => {
-            menu.close();
-            go("/live");
-          }}
-          aria-label={t.shell.brandAria}
+          ariaLabel={t.shell.brandAria}
+          onNavigate={menu.close}
         >
           <BrandMark />
-          <span>AWall</span>        </button>
+          <span>AWall</span>
+        </TabLink>
 
+        {/* Real links, one per screen: a crawler has something to follow and
+            the reader can open a tab in the background. The click still
+            routes in the client. */}
         <nav className="console-nav" aria-label={t.shell.navAria}>
           {TABS.map((id) => (
-            <button
+            <TabLink
               key={id}
-              type="button"
+              path={`/${id}`}
               title={t.tabs[id]}
-              aria-current={location.tab === id || (id === "identities" && location.tab === "identity") ? "page" : undefined}
-              onClick={() => {
-                menu.close();
-                go(`/${id}`);
-              }}
+              current={location.tab === id || (id === "identities" && location.tab === "identity")}
+              onNavigate={menu.close}
             >
               <NavIcon name={id} />
               <span>{t.tabs[id]}</span>
-            </button>
+            </TabLink>
           ))}
         </nav>
 
@@ -869,7 +975,17 @@ function Live({
       </div>
       {visible.length === 0 ? (
         <div className="panel empty">
-          {t.live.empty}
+          <p>{t.live.empty}</p>
+          <p>
+            {t.live.emptyHistory}{" "}
+            {HISTORY_TABS.map((id, index) => (
+              <Fragment key={id}>
+                {index > 0 && ", "}
+                <TabLink path={`/${id}`}>{t.tabs[id]}</TabLink>
+              </Fragment>
+            ))}
+            .
+          </p>
         </div>
       ) : (
         <>

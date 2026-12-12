@@ -50,12 +50,19 @@ pelo clique no botão EN — a locale do navegador não decide.
 
 O fundo é um campo de estrelas em WebGL (three.js, `src/landing/stars.ts`). As
 estrelas formam, em sequência, o muro de tijolos e os desenhos de cada passo da
-história, conforme o scroll. Por cima dele, uma camada 2D mais tênue
+história, conforme o scroll. É decoração e é o arquivo mais pesado do site, então
+entra por `import()` dinâmico: o three.js vira um chunk separado, buscado só
+quando o navegador fica ocioso depois do primeiro paint, e nunca em viewport
+abaixo de 820px nem com `prefers-reduced-motion` — nesses casos o canvas é
+removido. O bundle de entrada da landing fica em 33 KB; o chunk das estrelas,
+que o celular não baixa, tem 459 KB. Por cima dele, uma camada 2D mais tênue
 (`src/landing/dust.ts`) espalha pela página inteira a mesma poeira que deriva
 no `liveflow.ts`: pontos cinza miúdos, de alfa baixo, andando devagar para a
-direita. Com `prefers-reduced-motion` as duas camadas param: as cenas viram
-quadros fixos e a poeira vira pontos parados. Se o navegador não tem WebGL, o
-canvas das estrelas é removido e a página segue só com a poeira. Os blocos de
+direita. Com `prefers-reduced-motion` as duas camadas de canvas decorativo não
+são montadas — o `bg-particles` e o `bg-dust` saem do DOM, em vez de congelar —
+e as cenas com dado viram quadros fixos. O `bg-glow` e as `scanlines` ficam:
+são gradiente em CSS, sem movimento. Se o navegador não tem WebGL, o canvas das
+estrelas é removido e a página segue só com a poeira. Os blocos de
 terminal do protocolo (`pre.term-big`, `src/landing/typing.ts`) digitam o
 conteúdo uma vez quando entram na tela — a aba "accepts" digita na primeira vez
 em que é aberta — reservando a altura final para não empurrar o layout; com
@@ -195,11 +202,11 @@ Duas coisas, nesta ordem de prioridade:
 
 ### Login
 
-`/login`: usuário e senha. Enquanto não há sessão, as telas do dashboard
-mandam para cá. É a única tela do console que não exige autenticação.
-O botão «Sair» não para aqui: depois de revogar a sessão ele navega para
-`/documentacao/`, que é outro app (`apps/landing`) — navegação completa do
-navegador, não uma rota interna do SPA.
+`/login`: usuário e senha. Numa build normal, enquanto não há sessão, as telas
+do dashboard mandam para cá. É a única tela do console que não exige
+autenticação. O botão «Sair» não para aqui: depois de revogar a sessão ele
+navega para `/documentacao/`, que é outro app (`apps/landing`) — navegação
+completa do navegador, não uma rota interna do SPA.
 
 Para uma demonstração, `VITE_DEMO_USERNAME` e `VITE_DEMO_PASSWORD`, definidas
 na build do console, trocam o formulário por um único botão "Entrar na
@@ -210,6 +217,14 @@ Os valores entram no bundle público,
 então precisam ser de um usuário descartável numa implantação de testnet, e a
 sessão dele edita a política como qualquer outra. Isso é escolha de hackathon,
 não de produção.
+
+Nessa mesma build, link direto para uma tela não cai no login: `/requests`,
+`/payments` e as outras entram com a credencial embutida e abrem a tela pedida,
+mantendo a URL que o agente recebeu — antes, qualquer uma delas respondia
+`/login` para quem não clica. O modal de boas-vindas não aparece nesse caminho;
+ele é do botão em `/login`. Se o gateway recusar a credencial, a tela de login
+assume. Sem as variáveis de demonstração nada disso acontece: o redirecionamento
+para `/login` continua valendo.
 
 ### Ao vivo
 

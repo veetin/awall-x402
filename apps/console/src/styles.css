@@ -305,12 +305,14 @@ code,
   color: var(--text);
 }
 
-button.console-brand {
+button.console-brand,
+a.console-brand {
   border: 0;
   background: transparent;
   padding: 0;
   cursor: pointer;
   text-align: left;
+  text-decoration: none;
 }
 
 .console-side .console-brand {
@@ -348,10 +350,11 @@ button.console-brand {
   flex: 1;
 }
 
-.console-nav button {
+.console-nav a {
   border: 1px solid transparent;
   background: transparent;
   color: var(--text-secondary);
+  text-decoration: none;
   text-align: left;
   padding: 8px 12px;
   border-radius: 999px;
@@ -370,19 +373,19 @@ button.console-brand {
   flex-shrink: 0;
 }
 
-.console-nav button:hover {
+.console-nav a:hover {
   color: var(--text);
   background: var(--surface);
 }
 
-.console-nav button[aria-current="page"] {
+.console-nav a[aria-current="page"] {
   background: var(--surface-2);
   border-color: var(--border);
   border-left: 2px solid var(--accent);
   color: var(--text);
 }
 
-.console-nav button[aria-current="page"] .cp-nav-icon {
+.console-nav a[aria-current="page"] .cp-nav-icon {
   opacity: 1;
   color: var(--accent);
 }
@@ -541,13 +544,13 @@ button.console-brand {
   }
 
   .console-frame.side-collapsed .console-brand,
-  .console-frame.side-collapsed .console-nav button span,
+  .console-frame.side-collapsed .console-nav a span,
   .console-frame.side-collapsed .console-side-links,
   .console-frame.side-collapsed .console-side-foot {
     display: none;
   }
 
-  .console-frame.side-collapsed .console-nav button {
+  .console-frame.side-collapsed .console-nav a {
     justify-content: center;
     padding: 8px;
   }
@@ -736,6 +739,15 @@ h1 {
   padding: 32px 0;
   text-align: center;
   font-size: 13.5px;
+}
+
+.empty p {
+  margin: 0 auto;
+  max-width: 54ch;
+}
+
+.empty p + p {
+  margin-top: 10px;
 }
 
 .hint {

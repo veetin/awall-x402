@@ -1,8 +1,8 @@
 /**
  * Ambient dust drifting sideways behind the whole page — the same field the
  * live scene in the console (`apps/console/src/liveflow.ts`) draws inside its
- * stage, spread over the viewport instead. Under reduced motion the dots keep
- * still.
+ * stage, spread over the viewport instead. Under reduced motion the layer is
+ * dropped.
  */
 
 type Dot = { ox: number; oy: number; phase: number; size: number };
@@ -11,6 +11,11 @@ const COLOR = "90,95,110";
 const ALPHA = 0.35;
 /** Pixels per second, the same drift the live scene uses. */
 const DRIFT = 6;
+
+/** Whether the reader asked the system for less movement. */
+export function reducedMotion(): boolean {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
 
 /** Fit the canvas to its own box at the device pixel ratio and report CSS size. */
 function fitCanvas(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D): {
@@ -30,17 +35,19 @@ function fitCanvas(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D): {
  * loop and the resize observer.
  */
 export function mountDust(canvas: HTMLCanvasElement): () => void {
+  // Reduced motion drops the layer instead of freezing it: the dust carries
+  // no information, and a frozen field is still one more painted canvas over
+  // the text. The node is left to the caller, which may be React.
+  if (reducedMotion()) return () => {};
   const context = canvas.getContext("2d");
   if (context === null) return () => {};
   const ctx: CanvasRenderingContext2D = context;
-  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   let width = 0;
   let height = 0;
   let dots: Dot[] = [];
   let raf = 0;
   let t = 0;
-  let still = false;
   let last = performance.now();
 
   function draw(time: number): void {
@@ -77,14 +84,6 @@ export function mountDust(canvas: HTMLCanvasElement): () => void {
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     if (document.hidden) return;
-    if (reduced.matches) {
-      if (!still) {
-        still = true;
-        draw(0);
-      }
-      return;
-    }
-    still = false;
     t += dt;
     draw(t);
   }
