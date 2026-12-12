@@ -103,7 +103,7 @@
     </div>
     <div class="card rv d2" data-cardtabs>
       <div class="hd"><i></i><i></i><i></i><span>agent-m2m — bash</span><div class="cardtabs"><button class="on">terminal</button><button>accepts</button></div></div>
-<pre class="term-big cardpane on"><span class="p">$</span> curl -i -H "x-api-key: demo" localhost:8402/v1/search?q=camera
+<pre class="term-big cardpane on"><code><span class="p">$</span> curl -i -H "x-api-key: demo" localhost:8402/v1/search?q=camera
 <span class="st">HTTP/1.1 402 Payment Required</span>
 PAYMENT-REQUIRED: eyJ4NDAyVmVyc2lvbiI6Miwi...
 X-AWall-Cost-Credits: 1
@@ -117,8 +117,8 @@ X-AWall-Price-Multiplier: 1.00
        localhost:8402/v1/search?q=camera
 <span class="ok">HTTP/1.1 200 OK</span>
 PAYMENT-RESPONSE: eyJzdWNjZXNzIjp0cnVlLCJ0cmFu...
-X-AWall-Credits-Remaining: 9999 <span class="caret"></span></pre>
-<pre class="term-big cardpane"><span data-i18n="acc.c0" class="cm"># PAYMENT-REQUIRED decodificado (resumo do accepts)</span>
+X-AWall-Credits-Remaining: 9999 <span class="caret"></span></code></pre>
+<pre class="term-big cardpane"><code><span data-i18n="acc.c0" class="cm"># PAYMENT-REQUIRED decodificado (resumo do accepts)</span>
 {
   <span class="k">"x402Version"</span>: <span class="y">2</span>,
   <span class="k">"accepts"</span>: [
@@ -130,7 +130,7 @@ X-AWall-Credits-Remaining: 9999 <span class="caret"></span></pre>
       <span class="k">"asset"</span>: <span class="s">"BRL"</span>,  <span class="k">"amount"</span>: <span class="s">"290"</span> }        <span data-i18n="acc.c3" class="cm">// R$ 2,90</span>
   ]
 }
-<span data-i18n="acc.c4" class="cm"># pacote: 10.000 créditos · demais campos omitidos</span></pre>
+<span data-i18n="acc.c4" class="cm"># pacote: 10.000 créditos · demais campos omitidos</span></code></pre>
     </div>
   </div>
 </section>
