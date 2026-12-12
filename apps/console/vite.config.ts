@@ -1,7 +1,11 @@
+import { readFileSync } from "node:fs";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { fileURLToPath } from "node:url";
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
+import { robotsTxt, sitemapXml } from "./src/crawler/files";
+import { llmsFullTxt, llmsTxt } from "./src/crawler/llms";
+import { COPY } from "../landing/src/i18n";
 
 /**
  * Gateway to proxy the control plane to. `AWALL_URL` overrides it.
@@ -52,6 +56,50 @@ function trailingSlashRedirects(): Plugin {
 }
 
 /**
+ * Files a crawler asks for before it asks for a page. They are generated from
+ * `src/crawler/files.ts`, so the route list has one home, and emitted into the
+ * bundle root: `deploy/site.caddy` serves them from the console volume and the
+ * Vercel filesystem handler finds them next to `landing.html`.
+ *
+ * In development the same paths are served by a middleware, because `public/`
+ * is only reachable under `base` there.
+ */
+function crawlerFiles(): Plugin {
+  const landingHtml = (): string =>
+    readFileSync(fileURLToPath(new URL("./landing.html", import.meta.url)), "utf8");
+  const files = (): Map<string, string> =>
+    new Map([
+      ["robots.txt", robotsTxt()],
+      ["sitemap.xml", sitemapXml()],
+      ["llms.txt", llmsTxt()],
+      ["llms-full.txt", llmsFullTxt(landingHtml(), COPY.pt)],
+    ]);
+  const contentType = (name: string): string =>
+    name.endsWith(".xml") ? "application/xml; charset=utf-8" : "text/plain; charset=utf-8";
+  return {
+    name: "crawler-files",
+    generateBundle() {
+      for (const [fileName, source] of files()) {
+        this.emitFile({ type: "asset", fileName, source });
+      }
+    },
+    configureServer(server) {
+      const generated = files();
+      server.middlewares.use((req: IncomingMessage, res: ServerResponse, next: () => void) => {
+        const name = (req.url ?? "").split("?")[0]?.slice(1) ?? "";
+        const body = generated.get(name);
+        if (body === undefined) {
+          next();
+          return;
+        }
+        res.setHeader("Content-Type", contentType(name));
+        res.end(body);
+      });
+    },
+  };
+}
+
+/**
  * In development the landing is the front door: `/` and `/landing` serve the
  * landing page, and the operator console lives under `/console/`. The build
  * and `vite preview` keep the console at the root, which is how the Docker
@@ -80,7 +128,7 @@ function landingAtRoot(): Plugin {
 
 export default defineConfig(({ command, isPreview }) => ({
   base: command === "serve" && !isPreview ? `${CONSOLE_BASE}/` : "/",
-  plugins: [react(), trailingSlashRedirects(), landingAtRoot()],
+  plugins: [react(), trailingSlashRedirects(), landingAtRoot(), crawlerFiles()],
   build: {
     rollupOptions: {
       input: {

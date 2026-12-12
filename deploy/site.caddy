@@ -62,6 +62,15 @@
 		try_files {path} /index.html
 		file_server
 	}
+	# What a crawler asks for before it asks for a page. The console build
+	# generates the files (apps/console/src/crawler/files.ts) into the bundle
+	# root, and this block has to come before the catch-all below: without it
+	# /robots.txt reaches the gateway, which has no such route and answers
+	# JSON 404 to a crawler.
+	@crawler path /robots.txt /sitemap.xml /llms.txt /llms-full.txt
+	handle @crawler {
+		file_server
+	}
 	# The console bundle asks for /assets/*, the favicons and the logo files
 	# from the same origin.
 	@static path /assets/* /favicon* /logo*.png
