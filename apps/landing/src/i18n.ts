@@ -767,7 +767,7 @@ export const COPY: Record<Lang, Copy> = {
       meta: "Licença MIT",
       appsTitle: "Aplicações",
       apps: [
-        { label: "Playground", href: "/console/" },
+        { label: "Playground", href: "/live" },
         { label: "Repositório GitHub", href: REPO_URL },
       ],
       docsTitle: "Documentação",
@@ -1165,7 +1165,7 @@ export const COPY: Record<Lang, Copy> = {
       meta: "MIT License",
       appsTitle: "Applications",
       apps: [
-        { label: "Playground", href: "/console/" },
+        { label: "Playground", href: "/live" },
         { label: "GitHub Repository", href: REPO_URL },
       ],
       docsTitle: "Documentation",
