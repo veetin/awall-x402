@@ -130,6 +130,11 @@ Pontos de desenho:
   é pública.
 - **`extra.offerId`** amarra os dois itens à mesma offer no banco. O cliente paga
   por qualquer um dos trilhos; o crédito cai no mesmo lugar.
+- **`resource.url` vem de `AWALL_PUBLIC_BASE_URL`**, com o path e a query da
+  requisição recusada. O adaptador Node monta a URL do socket, que atrás de um
+  proxy que termina TLS sai em `http` e com o host interno; a base pública é a
+  mesma fonte de verdade que `statusUrl` já usa e não depende de confiar em
+  header de proxy.
 
 ## Retomada pelo agente autônomo
 
