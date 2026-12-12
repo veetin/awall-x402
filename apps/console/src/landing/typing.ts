@@ -1,8 +1,11 @@
 /**
- * Terminal typing reveal for static <pre> blocks: the text starts hidden, the
- * box keeps its measured size, and the content types itself in the first time
- * the block scrolls into view — once per element per page load (a dataset
- * flag), so re-typing only happens on a fresh load.
+ * Terminal typing reveal for static <pre> blocks: the full text lives in the
+ * markup and stays in the DOM until the block is about to scroll into view,
+ * so the content is always there for readers that never scroll — and for
+ * crawlers, which would otherwise read an empty block. A first observer hides
+ * the text while the block is still off-screen; a second one types it back
+ * character by character the first time it enters view — once per element per
+ * page load (a dataset flag), so re-typing only happens on a fresh load.
  *
  * The reveal truncates each existing text node back and forth instead of
  * appending nodes, so span colors and classes are preserved while typing and
@@ -11,6 +14,7 @@
  */
 
 const ROOT_MARGIN = "0px 0px -15% 0px";
+const HIDE_MARGIN = "0px 0px 30% 0px";
 const CHARS_PER_SECOND = 160;
 const MAX_SECONDS = 4.5;
 const DT_CAP_MS = 50;
@@ -73,14 +77,18 @@ export function typeOnScroll(el: HTMLElement): () => void {
     }
   };
 
-  // Reserve the final size, then hide. A pane rendered display:none (an
-  // inactive tab) has no box yet: the hide is already invisible, and the
-  // measurement is deferred to the first intersection (see below), where the
-  // restore-measure-hide happens synchronously before the next paint.
-  if (el.offsetHeight > 0) {
-    el.style.minHeight = `${el.offsetHeight}px`;
-  }
-  hideAll();
+  // Reserve the final size, then hide — but only once `cover` reports the
+  // block nearing the viewport, so the text stays readable until then. A pane
+  // rendered display:none (an inactive tab) has no box and never intersects;
+  // when its tab shows it, `hide` measures, reserves and hides synchronously
+  // inside the observer callback, before the next paint.
+  let hidden = false;
+  const hide = (): void => {
+    if (hidden) return;
+    hidden = true;
+    if (el.offsetHeight > 0) el.style.minHeight = `${el.offsetHeight}px`;
+    hideAll();
+  };
 
   const cursor = el.ownerDocument.createElement("span");
   cursor.className = "term-caret";
@@ -125,18 +133,26 @@ export function typeOnScroll(el: HTMLElement): () => void {
     else raf = requestAnimationFrame(tick);
   };
 
+  // Empties the text while the block is still below the fold (HIDE_MARGIN
+  // reaches past the point where ROOT_MARGIN starts typing), so the user
+  // never sees it vanish and the DOM keeps the full content until then.
+  const cover = new IntersectionObserver(
+    (entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      cover.disconnect();
+      hide();
+    },
+    { rootMargin: HIDE_MARGIN },
+  );
+  cover.observe(el);
+
   const observer = new IntersectionObserver(
     (entries) => {
       if (!entries.some((entry) => entry.isIntersecting)) return;
       observer.disconnect();
+      cover.disconnect();
       el.dataset["typed"] = "1";
-      if (el.style.minHeight === "") {
-        // Was display:none at setup: measure with the full content restored,
-        // reserve the size and hide again before anything paints.
-        showAll();
-        if (el.offsetHeight > 0) el.style.minHeight = `${el.offsetHeight}px`;
-        hideAll();
-      }
+      hide();
       last = performance.now();
       raf = requestAnimationFrame(tick);
     },
@@ -146,6 +162,7 @@ export function typeOnScroll(el: HTMLElement): () => void {
 
   return () => {
     observer.disconnect();
+    cover.disconnect();
     finish();
   };
 }
