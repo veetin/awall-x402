@@ -88,8 +88,8 @@ O MVP está implementado e o playground público está no ar em
 | [docs/02-arquitetura.md](docs/02-arquitetura.md) | Componentes, ciclo de vida da requisição, layout do repositório |
 | [docs/03-protocolo.md](docs/03-protocolo.md) | Uso concreto do x402, headers, exemplos de payload |
 | [docs/04-modelo-dados.md](docs/04-modelo-dados.md) | Esquema do banco, ledger de crédito, idempotência |
-| [docs/05-roadmap.md](docs/05-roadmap.md) | Plano dia a dia até 30 de novembro e cortes de escopo |
-| [docs/06-demo-e-pitch.md](docs/06-demo-e-pitch.md) | Roteiro do vídeo de 3 minutos e checklist de submissão |
+| [docs/05-roadmap.md](docs/05-roadmap.md) | Histórico de entrega (novembro de 2026), cortes de escopo e pós-MVP |
+| [docs/06-demo-e-pitch.md](docs/06-demo-e-pitch.md) | Roteiro da demo de 3 minutos, pitch e perguntas do júri |
 | [specs/scheme_pix.md](specs/scheme_pix.md) | Especificação do scheme `pix` para x402 |
 | [docs/07-producao.md](docs/07-producao.md) | Produção: AWall atrás de nginx/Traefik, ForwardAuth, estado e falhas |
 | [docs/08-dashboard.md](docs/08-dashboard.md) | Console em Vite + React: telas, contrato de API, autenticação e fases |
