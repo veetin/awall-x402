@@ -166,6 +166,20 @@ precisa enxergar o workspace inteiro: na Vercel, a opção de incluir arquivos
 fora do diretório raiz tem de ficar ligada (é o padrão). Isso também não foi
 conferido na Vercel.
 
+**Arquivos para o crawler.** O build do console gera `robots.txt` e
+`sitemap.xml` na raiz do bundle, a partir de `apps/console/src/crawler/files.ts`
+(plugin `crawlerFiles` no `vite.config.ts`). A lista de rotas mora só nesse
+arquivo, para o sitemap não envelhecer sozinho quando uma tela entra ou sai. O
+`robots.txt` libera tudo e desautoriza `/awall/` (plano de controle) e `/pay/`
+(checkout de uma offer, URL inútil depois que a offer vence); as telas do
+console ficam liberadas de propósito. O `sitemap.xml` anuncia `/`,
+`/documentacao/`, `/login` e as dez telas.
+
+No Caddy (`deploy/site.caddy`) esses caminhos têm um `handle` próprio **antes**
+do `handle` final: sem ele, `/robots.txt` cai no `reverse_proxy` para o gateway,
+que não tem essa rota e responde JSON de erro. Na Vercel o `handle: filesystem`
+já os encontra.
+
 Uma aplicação só, porque as três áreas consomem os mesmos dados e o mesmo
 deploy. O checkout é público e precisa carregar rápido num celular; o console é
 interno.
