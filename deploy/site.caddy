@@ -67,7 +67,7 @@
 	# root, and this block has to come before the catch-all below: without it
 	# /robots.txt reaches the gateway, which has no such route and answers
 	# JSON 404 to a crawler.
-	@crawler path /robots.txt /sitemap.xml
+	@crawler path /robots.txt /sitemap.xml /llms.txt /llms-full.txt
 	handle @crawler {
 		file_server
 	}
