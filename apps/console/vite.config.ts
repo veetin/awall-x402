@@ -63,7 +63,7 @@ function trailingSlashRedirects(): Plugin {
  */
 function landingAtRoot(): Plugin {
   const landing = new Set(["/", "/landing"]);
-  const rootFiles = new Set(["/favicon.svg", "/logo-icon.png", "/logo.png"]);
+  const rootFiles = new Set(["/favicon.svg", "/favicon.ico", "/favicon-32.png", "/og.png", "/logo-icon.png", "/logo.png"]);
   return {
     name: "landing-at-root",
     apply: "serve",

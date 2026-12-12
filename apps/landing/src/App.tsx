@@ -349,12 +349,17 @@ export function App() {
   useEffect(() => {
     document.documentElement.lang = lang === "pt" ? "pt-BR" : "en";
     document.title = t.metaTitle;
+    // The description travels with `lang` and the title: index.html ships the
+    // Portuguese one, which is the served language, and the EN button swaps
+    // all three together instead of leaving a pt-BR description under an
+    // English page.
+    document.querySelector('meta[name="description"]')?.setAttribute("content", t.metaDescription);
     try {
       window.localStorage.setItem("awall_lang", lang);
     } catch {
       // Ignore storage errors.
     }
-  }, [lang, t.metaTitle]);
+  }, [lang, t.metaTitle, t.metaDescription]);
 
   const goTop = () => {
     window.history.pushState(null, "", window.location.pathname);

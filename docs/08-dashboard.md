@@ -44,7 +44,9 @@ que está no meio da tela; dentro da história, o índice mostra o passo
 fica no `landing.html`, e os elementos com `data-i18n` trocam para a entrada
 em inglês de `src/landing/copy-en.ts` pelo seletor PT/EN da barra de cima. A
 escolha fica em `localStorage.awall_lang`, a mesma chave da documentação e do
-console.
+console. O idioma servido é sempre o português: sem escolha gravada, a página
+abre em pt-BR, igual ao `lang` do HTML e à `description`. O inglês só entra
+pelo clique no botão EN — a locale do navegador não decide.
 
 O fundo é um campo de estrelas em WebGL (three.js, `src/landing/stars.ts`). As
 estrelas formam, em sequência, o muro de tijolos e os desenhos de cada passo da
@@ -97,8 +99,8 @@ A landing **não** importa o `theme.css`: tem o CSS próprio do protótipo v35, 
 técnico fica numa página à parte, aberta pelo botão "Documentação e playground" (na
 barra de cima e no fechamento da landing): trilhos do 402, arquitetura, preço
 dinâmico com calculadora, como rodar localmente e uma prévia do console. É o app
-`apps/landing` (Vite + React, bilíngue PT e EN, abre em português a menos que o
-navegador esteja em inglês), servido sob `/documentacao/`. Em produção, o build
+`apps/landing` (Vite + React, bilíngue PT e EN, abre sempre em português; o
+inglês vem do clique no botão EN), servido sob `/documentacao/`. Em produção, o build
 do console roda `pnpm --filter @awall/landing build:embed`, que grava o
 resultado em `dist/documentacao`. Em desenvolvimento, o servidor do console
 (`:4179`) encaminha `/documentacao` para o dev server do app (`:4180`), então

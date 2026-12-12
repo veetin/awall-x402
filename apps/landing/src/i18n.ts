@@ -3,6 +3,7 @@ export type Lang = "pt" | "en";
 export const REPO_URL = "https://github.com/veetin/awall-x402";
 export type Copy = {
   metaTitle: string;
+  metaDescription: string;
   nav: {
     top: string;
     rails: string;
@@ -382,6 +383,8 @@ never claim you paid or received a status you did not see.`;
 export const COPY: Record<Lang, Copy> = {
   pt: {
     metaTitle: "AWall — Documentação técnica",
+    metaDescription:
+      "Documentação técnica do AWall: como o gateway substitui 429 Too Many Requests por 402 Payment Required com o protocolo x402, com liquidação em redes cripto e Pix no mesmo gateway.",
     nav: {
       top: "Início",
       rails: "Trilhos 402",
@@ -764,7 +767,7 @@ export const COPY: Record<Lang, Copy> = {
       meta: "Licença MIT",
       appsTitle: "Aplicações",
       apps: [
-        { label: "Playground", href: "/console/" },
+        { label: "Playground", href: "/live" },
         { label: "Repositório GitHub", href: REPO_URL },
       ],
       docsTitle: "Documentação",
@@ -778,6 +781,8 @@ export const COPY: Record<Lang, Copy> = {
   },
   en: {
     metaTitle: "AWall — Technical documentation",
+    metaDescription:
+      "AWall technical documentation: how the gateway swaps 429 Too Many Requests for 402 Payment Required with the x402 protocol, settling on crypto rails and Pix in the same gateway.",
     nav: {
       top: "Top",
       rails: "402 Rails",
@@ -1160,7 +1165,7 @@ export const COPY: Record<Lang, Copy> = {
       meta: "MIT License",
       appsTitle: "Applications",
       apps: [
-        { label: "Playground", href: "/console/" },
+        { label: "Playground", href: "/live" },
         { label: "GitHub Repository", href: REPO_URL },
       ],
       docsTitle: "Documentation",
@@ -1280,5 +1285,9 @@ export function initialLang(): Lang {
   } catch {
     // Ignore storage access failures in restricted browsing contexts.
   }
-  return navigator.language.toLowerCase().startsWith("en") ? "en" : "pt";
+  // Portuguese is the language this page is served in, and the only one its
+  // `lang` attribute and `<meta name="description">` claim. The browser locale
+  // does not decide it: English comes from a click on the EN button, which is
+  // what the saved preference above records.
+  return "pt";
 }
