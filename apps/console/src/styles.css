@@ -738,6 +738,15 @@ h1 {
   font-size: 13.5px;
 }
 
+.empty p {
+  margin: 0 auto;
+  max-width: 54ch;
+}
+
+.empty p + p {
+  margin-top: 10px;
+}
+
 .hint {
   margin: 4px 0 0;
   font-size: 12.5px;

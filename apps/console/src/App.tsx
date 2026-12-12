@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import QRCode from "qrcode";
 import {
   admin,
@@ -67,6 +67,9 @@ type TabId = (typeof TABS)[number];
  */
 const DEFAULT_TAB: TabId = "requests";
 
+/** Tabs that read history from the database, named by the empty `Live` panel. */
+const HISTORY_TABS: readonly TabId[] = ["requests", "revenue", "identities", "payments"];
+
 type Tab = TabId | "identity" | "pay" | "login";
 
 type Location = { tab: Tab; offerId?: string; identityId?: string };
@@ -93,6 +96,55 @@ function readLocation(): Location {
 function go(path: string): void {
   window.history.pushState(null, "", `${BASE}${path}`);
   window.dispatchEvent(new PopStateEvent("popstate"));
+}
+
+/** The href an internal path is served under, so `<a>` targets match the routes. */
+function href(path: string): string {
+  return `${BASE}${path}`;
+}
+
+/**
+ * Internal navigation as a real `<a href>`: a crawler finds a link to follow
+ * and the reader keeps middle click and "open in new tab". A plain left click
+ * stays in the SPA.
+ */
+function TabLink({
+  path,
+  children,
+  className,
+  title,
+  current,
+  ariaLabel,
+  onNavigate,
+}: {
+  path: string;
+  children: React.ReactNode;
+  className?: string;
+  title?: string;
+  current?: boolean;
+  ariaLabel?: string;
+  onNavigate?: () => void;
+}) {
+  return (
+    <a
+      href={href(path)}
+      className={className}
+      title={title}
+      aria-label={ariaLabel}
+      aria-current={current ? "page" : undefined}
+      onClick={(event) => {
+        // Anything that is not a plain left click belongs to the browser.
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+          return;
+        }
+        event.preventDefault();
+        onNavigate?.();
+        go(path);
+      }}
+    >
+      {children}
+    </a>
+  );
 }
 
 export function App() {
@@ -876,7 +928,17 @@ function Live({
       </div>
       {visible.length === 0 ? (
         <div className="panel empty">
-          {t.live.empty}
+          <p>{t.live.empty}</p>
+          <p>
+            {t.live.emptyHistory}{" "}
+            {HISTORY_TABS.map((id, index) => (
+              <Fragment key={id}>
+                {index > 0 && ", "}
+                <TabLink path={`/${id}`}>{t.tabs[id]}</TabLink>
+              </Fragment>
+            ))}
+            .
+          </p>
         </div>
       ) : (
         <>

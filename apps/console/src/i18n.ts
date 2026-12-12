@@ -74,6 +74,7 @@ export type Copy = {
     filterDecisionAria: string;
     allDecisions: string;
     empty: string;
+    emptyHistory: string;
     colWhen: string;
     colIdentity: string;
     colRoute: string;
@@ -433,7 +434,8 @@ export const COPY: Record<Lang, Copy> = {
       filterDecisionAria: "Filtrar decisão",
       allDecisions: "Todas as decisões",
       empty:
-        "Nenhuma requisição recebida ainda. Faça uma chamada no gateway utilizando o seu agente.",
+        "Nenhuma requisição recebida ainda. Faça uma chamada no gateway utilizando o seu agente: esta tela é alimentada por SSE e mostra só o que chega enquanto a conexão está aberta, sem reenviar o passado.",
+      emptyHistory: "O histórico lido do banco está em",
       colWhen: "Quando",
       colIdentity: "Identidade",
       colRoute: "Rota",
@@ -869,7 +871,8 @@ export const COPY: Record<Lang, Copy> = {
       filterDecisionAria: "Filter decision",
       allDecisions: "All decisions",
       empty:
-        "No requests received yet. Make a call to the gateway using your agent.",
+        "No requests received yet. Make a call to the gateway using your agent: this screen is fed by SSE and shows only what arrives while the connection is open, never replaying the past.",
+      emptyHistory: "The history read from the database is in",
       colWhen: "When",
       colIdentity: "Identity",
       colRoute: "Route",
