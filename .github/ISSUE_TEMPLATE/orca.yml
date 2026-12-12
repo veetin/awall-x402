@@ -1,0 +1,43 @@
+# Issue template for the Orca agent flow.
+# The visible text is in Portuguese on purpose: tasks and task conversations
+# are written in Portuguese. Label names stay in English.
+name: Tarefa para os agentes (Orca)
+description: Entra no fluxo refiner → CTO → devs → QA do Orca.
+title: "[orca] "
+labels: ["orca"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Esta issue vai para os agentes do Orca. O refinador lê, pergunta o que faltar
+        aqui nos comentários e prepara a tarefa para você aprovar.
+
+        **Para iniciar:** depois de criar a issue, comente `@orca-bots killua-refiner`
+        (os bots só respondem a menções em comentários). Se o repositório tiver a
+        GitHub Action do Orca, esse comentário é feito automaticamente.
+  - type: textarea
+    id: pedido
+    attributes:
+      label: O que precisa ser feito
+      description: Pode ser curto. O refinador completa.
+    validations:
+      required: true
+  - type: input
+    id: area
+    attributes:
+      label: Área / subprojeto (monorepo)
+      description: Pasta do subprojeto, ex. apps/console. Deixe vazio se não souber.
+  - type: dropdown
+    id: prioridade
+    attributes:
+      label: Prioridade
+      description: Define a ordem nas filas dos agentes. Para furar a fila, aplique o label orca:urgent.
+      options:
+        - Média
+        - Alta
+        - Baixa
+      default: 0
+  - type: textarea
+    id: aceite
+    attributes:
+      label: Como saber que ficou pronto (opcional)

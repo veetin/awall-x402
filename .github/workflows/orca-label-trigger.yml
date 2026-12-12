@@ -1,0 +1,170 @@
+# Orca agent flow — automatic triggers (optional).
+#
+#  1. `orca` label added to an issue (also when created from the template)
+#     → comments the refiner mention, or puts the issue straight into the
+#     refiner queue if 2 refinements are already running.
+#  2. `orca:approved` added by a human → calls the next bot: the CTO for a
+#     refined task, the refiner for an approved split plan
+#     (orca:awaiting-split). Epic sub-issues are skipped (the bots handle
+#     those through the epic).
+#  3. a human answers in an issue waiting in orca:needs-info without mentioning
+#     a bot → calls the bot that asked: the CTO if the task already has an
+#     orca:attempt-* label (question came from development), otherwise the
+#     refiner. Bot comments carry the hidden marker <!-- orca-bot --> and are
+#     ignored.
+#  4. a flow sub-issue closed as completed (PR merged) → comments the CTO
+#     mention on its epic, so the CTO releases the sub-issues that depended
+#     on it.
+#
+# Setup:
+#  - Set the bot mentions in `env` below. Find them in Orca: open the bot →
+#    Settings → Connectors → GitHub → "How to ask".
+#  - Repository secret ORCA_TRIGGER_TOKEN: a fine-grained PAT of the bot
+#    owner with "Issues: Read and write" on this repository (by default a bot
+#    only accepts requests from its owner).
+#
+# Orca bots only react to mentions in COMMENTS, never in the issue body.
+# Comments posted on issues are in Portuguese (task conversation language).
+
+name: orca-label-trigger
+
+on:
+  issues:
+    types: [labeled, closed]
+  issue_comment:
+    types: [created]
+
+permissions: {}
+
+env:
+  # >>> EDIT HERE: mentions of your Orca bots (keep the quotes)
+  REFINER_MENTION: "@orca-bots killua-refiner"
+  CTO_MENTION: "@orca-bots chrollo-cto"
+
+jobs:
+  trigger:
+    if: github.event_name == 'issues' && github.event.action == 'labeled' && github.event.label.name == 'orca'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Call the refiner
+        env:
+          GH_TOKEN: ${{ secrets.ORCA_TRIGGER_TOKEN }}
+          ISSUE: ${{ github.event.issue.number }}
+          REPO: ${{ github.repository }}
+        run: |
+          if [[ "$REFINER_MENTION" == *CHANGE-ME* ]]; then
+            echo "::error::Set REFINER_MENTION in .github/workflows/orca-label-trigger.yml"
+            exit 1
+          fi
+          # Skip if a comment already mentions the refiner or the issue is
+          # already in the flow (has any orca:* label).
+          seen=$(gh issue view "$ISSUE" -R "$REPO" --json comments,labels \
+            --jq '([.comments[].body] | join(" ")) + " " + ([.labels[].name] | join(" "))')
+          if grep -qF -e "$REFINER_MENTION" -e "orca:" <<<"$seen"; then
+            echo "Already in the flow; nothing to do."
+            exit 0
+          fi
+          # If the refiner already has 2 in progress, queue directly
+          # (avoids opening many sessions when labeling many issues at once).
+          owner="${REPO%%/*}"
+          busy=$(gh search issues --owner "$owner" --label "orca:refining" \
+            --state open --json number --jq 'length' 2>/dev/null || echo 0)
+          if [ "${busy:-0}" -ge 2 ]; then
+            gh issue edit "$ISSUE" -R "$REPO" --add-label "orca:queue-refine"
+            gh issue comment "$ISSUE" -R "$REPO" --body "Na fila de refinamento (normal).
+          <!-- orca-queue: class=normal entered=$(date -u +%Y-%m-%dT%H:%M:%SZ) -->"
+            exit 0
+          fi
+          gh issue comment "$ISSUE" -R "$REPO" --body "$REFINER_MENTION"
+
+  approved:
+    if: github.event_name == 'issues' && github.event.action == 'labeled' && github.event.label.name == 'orca:approved'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Call the next bot
+        env:
+          GH_TOKEN: ${{ secrets.ORCA_TRIGGER_TOKEN }}
+          ISSUE: ${{ github.event.issue.number }}
+          REPO: ${{ github.repository }}
+        run: |
+          if [[ "$CTO_MENTION$REFINER_MENTION" == *CHANGE-ME* ]]; then
+            echo "::error::Set REFINER_MENTION and CTO_MENTION in .github/workflows/orca-label-trigger.yml"
+            exit 1
+          fi
+          info=$(gh issue view "$ISSUE" -R "$REPO" --json labels,body,comments)
+          # Only issues in the flow.
+          jq -e '[.labels[].name] | index("orca")' <<<"$info" >/dev/null || { echo "No orca label; nothing to do."; exit 0; }
+          # Epic sub-issues are born approved by the refiner or unblocked by the
+          # CTO: the bots already handle them through the epic.
+          if jq -e '.body | test("<!-- orca-epic: [0-9]+ -->")' <<<"$info" >/dev/null; then
+            echo "Epic sub-issue; nothing to do."; exit 0
+          fi
+          if jq -e '[.labels[].name] | index("orca:awaiting-split")' <<<"$info" >/dev/null; then
+            target="$REFINER_MENTION"; msg="divisão aprovada, pode criar as sub-issues."
+          else
+            target="$CTO_MENTION"; msg="tarefa aprovada, pode iniciar."
+          fi
+          # Do not call twice if the last comment already calls that bot.
+          last=$(jq -r '.comments[-1].body // ""' <<<"$info")
+          if grep -qF -e "$target" <<<"$last"; then
+            echo "Last comment already calls the bot; nothing to do."; exit 0
+          fi
+          gh issue comment "$ISSUE" -R "$REPO" --body "$target $msg"
+
+  answered:
+    if: >-
+      github.event_name == 'issue_comment' &&
+      github.event.issue.pull_request == null &&
+      github.event.comment.user.type != 'Bot' &&
+      contains(github.event.issue.labels.*.name, 'orca') &&
+      contains(github.event.issue.labels.*.name, 'orca:needs-info') &&
+      !contains(github.event.comment.body, '<!-- orca-')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Wake the bot that asked
+        env:
+          GH_TOKEN: ${{ secrets.ORCA_TRIGGER_TOKEN }}
+          ISSUE: ${{ github.event.issue.number }}
+          REPO: ${{ github.repository }}
+          BODY: ${{ github.event.comment.body }}
+          LABELS: ${{ join(github.event.issue.labels.*.name, ' ') }}
+        run: |
+          if [[ "$CTO_MENTION$REFINER_MENTION" == *CHANGE-ME* ]]; then
+            echo "::error::Set REFINER_MENTION and CTO_MENTION in .github/workflows/orca-label-trigger.yml"
+            exit 1
+          fi
+          # The human already called a bot: nothing to do.
+          prefix="${REFINER_MENTION%% *}"
+          if grep -qF -e "$prefix" <<<"$BODY"; then
+            echo "Comment already mentions a bot; nothing to do."; exit 0
+          fi
+          if grep -q 'orca:attempt-' <<<"$LABELS"; then
+            target="$CTO_MENTION"
+          else
+            target="$REFINER_MENTION"
+          fi
+          gh issue comment "$ISSUE" -R "$REPO" --body "$target respondido acima."
+
+  unblock:
+    if: >-
+      github.event_name == 'issues' &&
+      github.event.action == 'closed' &&
+      github.event.issue.state_reason == 'completed' &&
+      contains(github.event.issue.labels.*.name, 'orca')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Notify the CTO on the epic
+        env:
+          GH_TOKEN: ${{ secrets.ORCA_TRIGGER_TOKEN }}
+          ISSUE: ${{ github.event.issue.number }}
+          REPO: ${{ github.repository }}
+        run: |
+          if [[ "$CTO_MENTION" == *CHANGE-ME* ]]; then
+            echo "::error::Set CTO_MENTION in .github/workflows/orca-label-trigger.yml"
+            exit 1
+          fi
+          epic=$(gh issue view "$ISSUE" -R "$REPO" --json body \
+            --jq '.body | capture("<!-- orca-epic: (?<n>[0-9]+) -->").n // empty')
+          if [ -z "$epic" ]; then echo "Not a sub-issue; nothing to do."; exit 0; fi
+          gh issue comment "$epic" -R "$REPO" \
+            --body "#$ISSUE foi concluída. $CTO_MENTION verificar dependências liberadas."
