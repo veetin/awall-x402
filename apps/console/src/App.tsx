@@ -60,6 +60,13 @@ const TABS = [
 
 type TabId = (typeof TABS)[number];
 
+/**
+ * Where a session lands, and where an unknown path falls back to. `requests`
+ * reads from the database and shows the past; `live` is fed by SSE only and
+ * never replays it, so opening there greets a first visit with an empty panel.
+ */
+const DEFAULT_TAB: TabId = "requests";
+
 type Tab = TabId | "identity" | "pay" | "login";
 
 type Location = { tab: Tab; offerId?: string; identityId?: string };
@@ -80,7 +87,7 @@ function readLocation(): Location {
   if (identity?.[1]) return { tab: "identity", identityId: decodeURIComponent(identity[1]) };
   const name = path.slice(1);
   const known = TABS.some((id) => id === name);
-  return { tab: known ? (name as Tab) : "live" };
+  return { tab: known ? (name as Tab) : DEFAULT_TAB };
 }
 
 function go(path: string): void {
@@ -175,7 +182,7 @@ export function App() {
   useEffect(() => {
     if (checkout || user === undefined) return;
     if (user === null && location.tab !== "login") go("/login");
-    if (user !== null && location.tab === "login") go("/live");
+    if (user !== null && location.tab === "login") go(`/${DEFAULT_TAB}`);
   }, [checkout, user, location.tab]);
 
   if (location.tab === "pay" && location.offerId) {
@@ -214,7 +221,7 @@ export function App() {
           className="console-brand"
           onClick={() => {
             menu.close();
-            go("/live");
+            go(`/${DEFAULT_TAB}`);
           }}
           aria-label={t.shell.brandAria}
         >
