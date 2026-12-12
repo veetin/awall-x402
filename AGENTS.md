@@ -11,9 +11,10 @@ recebe termos de pagamento legíveis por máquina, paga e continua. Dois trilhos
 mesmo 402: `exact` em USDC em redes cripto, hoje na Stellar (agente autônomo) e um scheme `pix` próprio
 (agente assistido, humano no circuito).
 
-Entrega para o Hack Brasil 2026, trilha *Pagamentos e finanças*. Submissão fecha
-**30/11/2026 23:59 BRT**, meta interna 28/11. O prazo é a restrição dominante:
-escopo novo precisa de justificativa, escopo cortado está listado e é intencional.
+Projeto entregue no Hack Brasil 2026, trilha *Pagamentos e finanças* (janela de
+submissão encerrada em 30/11/2026), com o MVP e o playground público no ar.
+Escopo novo fora de `docs/05-roadmap.md` continua exigindo justificativa, e os
+cortes listados lá são decisões conscientes.
 
 ## Documentos de referência
 
@@ -194,7 +195,7 @@ armadilha envolvida.
 
 - `Refs: #12` quando o commit avança a issue.
 - `Closes #12` quando a conclui. O GitHub fecha a issue sozinho quando o commit
-  ou o PR entra em `master`, então só use `Closes` quando a issue realmente
+  ou o PR entra em `main`, então só use `Closes` quando a issue realmente
   termina ali.
 - Atribuição de agente, quando houver, vai por último.
 
@@ -212,7 +213,7 @@ o fechamento automático vem do `Closes #n` no commit ou no PR, não do nome da
 branch.
 
 Sem issue (coisa pequena e isolada), use `chore/<slug>`. Nunca trabalhe direto em
-`master`.
+`main`.
 
 ### Um commit, uma mudança
 

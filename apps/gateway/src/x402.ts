@@ -111,9 +111,32 @@ export function pixRequirements(
 }
 
 /**
+ * Public URL of the request that was refused.
+ *
+ * The Hono Node adapter builds `c.req.url` from the socket, so behind a proxy
+ * that terminates TLS the scheme is `http` and the host can be the internal
+ * one. `resource.url` is what the client signs over and what a human reads, so
+ * it comes from the same source of truth `statusUrl` already uses,
+ * `AWALL_PUBLIC_BASE_URL`, instead of a proxy header a client could forge.
+ *
+ * @param requestUrl - Raw request URL, absolute or path-only.
+ * @param publicBaseUrl - `config.publicBaseUrl`.
+ * @returns The public URL, keeping path and query.
+ */
+export function publicRequestUrl(requestUrl: string, publicBaseUrl: string): string {
+  const base = publicBaseUrl.replace(/\/+$/, "");
+  const parsed = URL.parse(requestUrl);
+  if (parsed === null) {
+    return `${base}${requestUrl.startsWith("/") ? requestUrl : `/${requestUrl}`}`;
+  }
+  return `${base}${parsed.pathname}${parsed.search}`;
+}
+
+/**
  * Build the `PaymentRequired` object for a request that ran out of quota.
  *
- * @param requestUrl - Full URL of the request that was refused.
+ * @param requestUrl - Full URL of the request that was refused. The advertised
+ *   `resource.url` is rebuilt on the public base URL.
  * @param offer - The offer being charged for.
  * @param config - Gateway configuration.
  * @param prefix - Control-plane prefix.
@@ -129,7 +152,7 @@ export function buildPaymentRequired(
     x402Version: 2,
     error: "Free quota exhausted. Pay to continue.",
     resource: {
-      url: requestUrl,
+      url: publicRequestUrl(requestUrl, config.publicBaseUrl),
       description: `Credit pack of ${offer.packCredits} credits`,
       mimeType: "application/json",
       serviceName: "AWall",

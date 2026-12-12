@@ -437,20 +437,17 @@ ou `NaN` (limite nenhum).
 
 ### O que o crawler pede por nome
 
-`/robots.txt` e `/sitemap.xml` são arquivos do bundle do console
-(`apps/console/public/`), casados por um matcher próprio em
-`deploy/site.caddy`. Sem esse bloco eles caem no `handle` final, que é
-`reverse_proxy gateway:8402`, e um crawler pedindo `robots.txt` recebe o 404 em
-JSON de uma API de pagamento (`{"error":"route_not_configured"}`).
+`/robots.txt`, `/sitemap.xml`, `/llms.txt` e `/llms-full.txt` são gerados pelo
+build do console na raiz do bundle; o conteúdo e a fonte de cada um estão em
+`docs/08-dashboard.md`. Na borda eles entram no matcher `@static` de
+`deploy/site.caddy`, **antes** do `handle` final: sem isso caem no
+`reverse_proxy gateway:8402` e um crawler pedindo `robots.txt` recebe o 404 em
+JSON de uma API de pagamento (`{"error":"route_not_configured"}`). Ficam no
+mesmo bloco dos favicons porque têm nome fixo entre deploys — um dia de cache
+com revalidação, nunca o ano imutável dos assets com hash.
 
-O `robots.txt` libera o site inteiro, as telas do console incluídas — que o
-avaliador as veja é o objetivo —, e barra só `/awall/` (plano de controle,
-autenticado) e `/pay/` (checkout de uma offer, efêmero). O `sitemap.xml` lista a
-landing, a documentação, o `/login` e as dez telas do console, sem `lastmod`:
-data escrita à mão seria número que ninguém mediu.
-
-As dez telas precisam estar no matcher `@console` do mesmo arquivo, ou o deep
-link anunciado no sitemap cai no gateway. `/tutorial` faltava.
+As dez telas do console precisam estar no matcher `@console` do mesmo arquivo,
+ou o deep link anunciado no sitemap cai no gateway. `/tutorial` faltava.
 
 ### Cabeçalhos de base
 

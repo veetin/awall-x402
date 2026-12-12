@@ -59,6 +59,9 @@ code{font-family:var(--mono);font-size:.88em;color:var(--mut2);background:rgba(2
 .tab{display:none;color:var(--mut2);font-size:15.5px;line-height:1.7}.tab.on{display:block;animation:ln .5s ease}
 .tab ul{list-style:none;margin-top:12px}.tab li{padding:9px 0;border-bottom:1px solid var(--line);color:var(--mut);font-size:14.5px}.tab li b{color:#fff;font-weight:500}
 pre{font-family:var(--mono);font-size:12.5px;line-height:1.65;color:#cfd8e3;padding:18px;overflow:auto;white-space:pre}
+/* The typed terminals wrap their content in <code> so the block is a real code
+   block for readers and crawlers; the inline <code> pill styling must not apply. */
+pre>code{font-family:inherit;font-size:inherit;color:inherit;background:none;padding:0;border-radius:0}
 .ann{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 18px 18px}
 .ann div{border:1px solid var(--line);border-radius:12px;padding:12px;font-size:13px;color:var(--mut);line-height:1.55}.ann b{display:block;color:#fff;font-family:var(--mono);font-size:12px;margin-bottom:4px;font-weight:500}
 .cta{text-align:center;padding:140px 40px 120px}
@@ -212,3 +215,25 @@ section{scroll-margin-top:66px}
 .nav-cta{white-space:nowrap;display:inline-flex;align-items:center;gap:7px}.nav-cta svg{width:15px;height:15px;flex-shrink:0;display:none}
 @media (max-width:640px){.right{gap:10px}.right .nav-cta{padding:0;width:32px;height:32px;justify-content:center}.nav-cta svg{display:block}.nav-cta span{display:none}}
 @media (max-width:520px){nav{padding:12px 14px}.lang-switch button{padding:4px 7px}}
+
+
+/* ── hero em tela estreita ──
+   O terminal do hero corta a linha mais importante da página: a 360px o
+   `402 Payment Required accepts=[exact/cripto,pix]` precisa de 482px e o
+   `text-overflow:ellipsis` come o `accepts`. Abaixo de 640px a linha quebra
+   em vez de sumir, com recuo pendurado para o horário continuar legível. */
+@media (max-width:640px){
+ .hero .term{font-size:11px;line-height:1.6}
+ .hero .term div{white-space:pre-wrap;overflow-wrap:anywhere;text-overflow:clip;padding-left:9ch;text-indent:-9ch}
+}
+
+/* ── prova (só o que o deploy e o repositório sustentam) ── */
+.proof-cmd{margin-top:18px}
+@media (max-width:900px){.proof .g3{grid-template-columns:1fr}}
+
+/* ── perguntas frequentes ── */
+.faq-list{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.qa{border:1px solid var(--line);border-radius:14px;padding:20px 22px;background:rgba(12,12,14,.45)}
+.qa h3{font-size:17px;font-weight:600;line-height:1.35;letter-spacing:-.01em}
+.qa p{color:var(--mut);font-size:15px;line-height:1.7;margin-top:10px}
+@media (max-width:900px){.faq-list{grid-template-columns:1fr}}

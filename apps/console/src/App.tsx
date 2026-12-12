@@ -31,7 +31,6 @@ import { Flow } from "./FlowView";
 import { LiveFlow, type LiveFlowHandle } from "./LiveFlow";
 import { MenuButton, useSideMenu } from "./SideMenu";
 import { COPY, STORAGE_KEY, initialLang, type Copy, type Lang } from "./i18n";
-import { CONSOLE_SCREENS, type ScreenId } from "./site";
 import { AGENT_PROMPT_EN, AGENT_PROMPT_PT } from "./agentPrompt";
 import {
   applyLiveEvent,
@@ -46,10 +45,25 @@ import {
   type FlowTrail,
 } from "./flow";
 
-/** The screens, from the file the build also writes `sitemap.xml` from. */
-const TABS = CONSOLE_SCREENS;
+/**
+ * The screens, in the order the sidebar lists them. Same list as
+ * `CONSOLE_ROUTES` in `src/crawler/files.ts`, which the sitemap and `llms.txt`
+ * are generated from, and as the `@console` matcher in `deploy/site.caddy`.
+ */
+const TABS = [
+  "live",
+  "flow",
+  "requests",
+  "revenue",
+  "identities",
+  "payments",
+  "policy",
+  "wallet",
+  "health",
+  "tutorial",
+] as const;
 
-type TabId = ScreenId;
+type TabId = (typeof TABS)[number];
 
 /**
  * Where a session lands, and where an unknown path falls back to. `requests`

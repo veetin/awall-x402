@@ -1,14 +1,19 @@
 # 05 — Roadmap
 
-Prazo real de submissão: **30 de novembro de 2026, 23h59 (horário de Brasília)**.
-Data de referência deste plano: 15 de novembro. Meta interna: **submeter dia 28**,
-deixando 48 horas de folga para imprevisto.
+Registro histórico do plano de execução do Hack Brasil 2026 (janela de entrega
+de 15 a 30 de novembro de 2026) e do estado pós-entrega. O MVP está implementado
+e o playground público está no ar em
+[awall.yield2pay.com](https://awall.yield2pay.com).
 
-Regra do hackathon que afeta o plano: o repositório precisa ser público, criado
-depois da abertura (4 de novembro), com licença que permita ao júri ler, executar
-e testar. Boilerplate open source já público é exceção permitida.
+Regra do hackathon que guiou o corte de escopo: o repositório precisava ser
+público, criado após a abertura (4 de novembro de 2026), com licença que
+permitisse ao júri ler, executar e testar. Boilerplate open source já público era
+exceção permitida.
 
-## Marcos
+## Marcos da entrega (novembro de 2026)
+
+Cronograma original da janela de 15 a 30 de novembro de 2026, preservado como
+registro histórico:
 
 | Dia | Entrega | Pronto quando |
 | --- | --- | --- |
@@ -41,8 +46,11 @@ A ordem importa, porque cada etapa é demonstrável sozinha:
 
 ## Cortes de escopo, em ordem de sacrifício
 
-Se o cronograma apertar, corta de cima para baixo. Cada corte é uma decisão
-consciente, não uma falha:
+Ordem planejada de sacrifício caso o cronograma apertasse. Cada corte era uma
+decisão consciente, não uma falha. Na entrega efetiva do MVP, os itens 1 a 4
+acabaram implementados (rotas `metered: true`, multiplicador de preço por
+escore de abuso, console completo e `PUT /awall/policy` no plano de controle —
+desabilitado em modo somente leitura no playground público).
 
 1. **Rota medida** (`metered: true`, custo em créditos calculado após a resposta). O
    custo fixo por rota já sustenta a narrativa inteira.
@@ -98,12 +106,16 @@ pesquisa:
   demonstração vive só em `apps/agent-m2m`, e é de testnet.
 - Nenhum segredo no repositório. `.env.example` documenta todos.
 
-## O que entregar na submissão
+## Entregáveis da submissão
 
-- Repositório público com licença MIT, README explicando como rodar local em um
-  comando.
-- Demo HTTPS acessível pelo júri, com chave de API de demonstração publicada no
-  README, Pix em ambiente de teste e carteira Stellar de testnet com saldo de USDC
-  para quem quiser reproduzir o fluxo M2M.
-- Vídeo de até 3 minutos (roteiro em [06-demo-e-pitch.md](06-demo-e-pitch.md)).
-- Nome, resumo e descrição no painel, na trilha *Pagamentos e finanças*.
+- Repositório público com licença MIT e README explicando a execução local
+  (`pnpm dev` e `./scripts/demo.sh`).
+- Demo HTTPS acessível em [awall.yield2pay.com](https://awall.yield2pay.com),
+  documentada em [09-guia-avaliador.md](09-guia-avaliador.md): qualquer
+  `x-api-key`, trilho `exact` ativo em XLM na `stellar:testnet` com carteira
+  autoprovisionada via friendbot (`POST /awall/playground/wallet`) e trilho
+  `pix` anunciado no `402` sem `brCode` (inativo sem provedor configurado no
+  playground).
+- Roteiro do vídeo de 3 minutos em [06-demo-e-pitch.md](06-demo-e-pitch.md).
+- Nome, resumo e descrição na trilha *Pagamentos e finanças* do Hack Brasil
+  2026.

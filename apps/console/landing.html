@@ -6,7 +6,119 @@
 <title>AWall — o 429 virou um preço</title>
 <meta name="description" content="AWall troca o 429 Too Many Requests por 402 Payment Required: acima da cota gratuita, o agente paga sozinho em USDC ou XLM na Stellar, ou uma pessoa paga por Pix ou cripto, e o trabalho continua.">
 <meta name="theme-color" content="#08090d">
-<link rel="icon" type="image/png" href="/logo-icon.png">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" type="image/png" href="/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="/logo-icon.png">
+<link rel="canonical" href="https://awall.yield2pay.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AWall">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:url" content="https://awall.yield2pay.com/">
+<meta property="og:title" content="AWall — o 429 virou um preço">
+<meta property="og:description" content="Para quem publica APIs: acima da cota gratuita o AWall responde 402 Payment Required (x402) em vez de 429. Agentes pagam sozinhos em USDC ou XLM na Stellar, pessoas pagam por Pix, e a API não muda uma linha.">
+<meta property="og:image" content="https://awall.yield2pay.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="AWall: quando a cota acaba, sua API cobra. 429 Too Many Requests vira 402 Payment Required.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="AWall — o 429 virou um preço">
+<meta name="twitter:description" content="Acima da cota gratuita, o gateway responde 402 Payment Required em vez de 429. O agente paga sozinho na Stellar, a pessoa paga por Pix.">
+<meta name="twitter:image" content="https://awall.yield2pay.com/og.png">
+<!-- Dado estruturado estático: o crawler precisa dele sem esperar script.
+     O FAQPage abaixo repete, em texto puro, as perguntas da seção #faq;
+     `src/landing-structured-data.test.ts` falha se os dois divergirem. -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "AWall",
+  "alternateName": "AWall x402",
+  "applicationCategory": "DeveloperApplication",
+  "applicationSubCategory": "API gateway",
+  "operatingSystem": "Linux, macOS, Windows (Node 22)",
+  "url": "https://awall.yield2pay.com/",
+  "image": "https://awall.yield2pay.com/og.png",
+  "inLanguage": "pt-BR",
+  "description": "Gateway reverse proxy que responde 402 Payment Required (x402) no lugar de 429 Too Many Requests: acima da cota gratuita o agente paga sozinho em USDC ou XLM na Stellar, ou uma pessoa paga por Pix, e a requisição continua.",
+  "license": "https://opensource.org/licenses/MIT",
+  "isAccessibleForFree": true,
+  "codeRepository": "https://github.com/veetin/awall-x402",
+  "softwareHelp": "https://awall.yield2pay.com/documentacao/"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "inLanguage": "pt-BR",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "O que o AWall faz?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Ele fica na frente da sua API como reverse proxy. Dentro da cota gratuita, a requisição passa para a origin. Acima dela, em vez de 429 Too Many Requests, o gateway responde 402 Payment Required com os termos de pagamento do protocolo x402."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Preciso mudar o código da minha API?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Não. Cota, cobrança, liquidação e ledger ficam no gateway. A origin continua recebendo requisições normais, sem SDK de pagamento e sem saber que o pagamento existe."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Quem paga, e por qual trilho?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Dois trilhos no mesmo accepts: um agente com carteira paga sozinho em USDC ou XLM na Stellar, pelo scheme exact; uma pessoa paga o mesmo pacote por Pix, pela AbacatePay, com QR na tela. O crédito cai na mesma identidade."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Como é o preço?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Por pacote de créditos, não por requisição. A política padrão de awall.yaml dá 100 créditos por minuto de cota gratuita e vende 10.000 créditos por 0,50 USDC, o equivalente em XLM ou R$ 2,90. O preço do pacote sobe até 3× para quem abusa, e o multiplicador vem no 402."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "E se a minha API falhar depois do pagamento?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "O crédito volta. O ledger é só de inclusão: se a origin responde 5xx, o gateway lança o estorno da chamada na mesma transação. Ninguém precisa abrir chamado."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Em que rede e em que ativo, e isso mexe com dinheiro real?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Em stellar:testnet, em USDC (contrato SEP-41 em Soroban, 7 decimais) ou em XLM, e em BRL no Pix. Nada é dinheiro real: o XLM vem do friendbot e o USDC é de testnet. O Pix não está ativo no playground: a entrada pix aparece no 402, mas sem QR Code e sem como ser paga."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Posso testar sem me cadastrar?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Pode. O playground é público e o próprio agente se autoprovisiona: POST /awall/playground/wallet devolve uma carteira descartável de testnet, contida pelos limites do faucet. O roteiro scripts/playground.sh roda a mesma prova ponta a ponta contra a URL pública."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "O código é aberto?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "É. Licença MIT, repositório público no GitHub, incluindo a política, o ledger, o scheme Pix e os roteiros da demonstração."
+      }
+    }
+  ]
+}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
@@ -22,7 +134,7 @@
 <div class="scanlines" aria-hidden="true"></div>
 <nav>
   <a class="logo" href="#"><img src="/logo-icon.png" alt="" aria-hidden="true">AWall</a>
-  <div class="links"><a data-i18n="l429" href="#manifesto">O 429</a><a data-i18n="lhow" href="#como">Como funciona</a><a data-i18n="l402" href="#fluxo">O 402</a><a data-i18n="lfeat" href="#recursos">Recursos</a><a data-i18n="lstart" href="#cta">Começar</a></div>
+  <div class="links"><a data-i18n="l429" href="#manifesto">O 429</a><a data-i18n="lhow" href="#como">Como funciona</a><a data-i18n="l402" href="#fluxo">O 402</a><a data-i18n="lfeat" href="#recursos">Recursos</a><a data-i18n="lproof" href="#prova">Prova</a><a data-i18n="lfaq" href="#faq">Perguntas</a><a data-i18n="lstart" href="#cta">Começar</a></div>
   <div class="right"><div class="lang-switch" role="group" aria-label="Idioma" data-i18n-attr="lang"><button type="button" data-lang="pt" aria-pressed="true">PT</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div><a class="in nav-cta" href="/documentacao/" aria-label="Documentação e playground" title="Documentação e playground" data-i18n-attr="docs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2.5Z"/><path d="M8 7h7M8 11h5"/></svg><span data-i18n="docs">Documentação e playground</span></a></div>
 </nav>
 <main>
@@ -31,8 +143,8 @@
 <section class="hero" id="inicio" data-section="hero">
   <div class="wrap">
     <div>
-      <h1 data-i18n="hero.h1" class="rv d1">Sua API atrás de um muro que sabe cobrar.</h1>
-      <p data-i18n="hero.sub" class="sub rv d2">O AWall fica na frente da API. Dentro da cota, a chamada passa. Acima da cota, a resposta é <code>402 Payment Required</code> com um pacote de créditos e dois trilhos no mesmo <code>accepts</code>: <code>exact</code> na Stellar e Pix. A origin não sabe que o pagamento existe.</p>
+      <h1 data-i18n="hero.h1" class="rv d1">Quando a cota acaba, sua API cobra.</h1>
+      <p data-i18n="hero.sub" class="sub rv d2">Para quem publica APIs: o AWall fica na frente dela e, quando a cota grátis acaba, responde <code>402 Payment Required</code> (x402) em vez de <code>429</code>. Agentes de IA pagam sozinhos em USDC ou XLM na Stellar, pessoas pagam por Pix pela AbacatePay, e sua API não muda uma linha.</p>
       <div class="btns rv d3"><a data-i18n="hero.start" class="btn solid" href="#cta">Começar <span>→</span></a><a data-i18n="hero.more" class="btn ghost" href="#fluxo">Saiba mais</a></div>
     </div>
     <div class="card rv d2" id="sim">
@@ -103,7 +215,7 @@
     </div>
     <div class="card rv d2" data-cardtabs>
       <div class="hd"><i></i><i></i><i></i><span>agent-m2m — bash</span><div class="cardtabs"><button class="on">terminal</button><button>accepts</button></div></div>
-<pre class="term-big cardpane on"><span class="p">$</span> curl -i -H "x-api-key: demo" localhost:8402/v1/search?q=camera
+<pre class="term-big cardpane on"><code><span class="p">$</span> curl -i -H "x-api-key: demo" localhost:8402/v1/search?q=camera
 <span class="st">HTTP/1.1 402 Payment Required</span>
 PAYMENT-REQUIRED: eyJ4NDAyVmVyc2lvbiI6Miwi...
 X-AWall-Cost-Credits: 1
@@ -117,8 +229,8 @@ X-AWall-Price-Multiplier: 1.00
        localhost:8402/v1/search?q=camera
 <span class="ok">HTTP/1.1 200 OK</span>
 PAYMENT-RESPONSE: eyJzdWNjZXNzIjp0cnVlLCJ0cmFu...
-X-AWall-Credits-Remaining: 9999 <span class="caret"></span></pre>
-<pre class="term-big cardpane"><span data-i18n="acc.c0" class="cm"># PAYMENT-REQUIRED decodificado (resumo do accepts)</span>
+X-AWall-Credits-Remaining: 9999 <span class="caret"></span></code></pre>
+<pre class="term-big cardpane"><code><span data-i18n="acc.c0" class="cm"># PAYMENT-REQUIRED decodificado (resumo do accepts)</span>
 {
   <span class="k">"x402Version"</span>: <span class="y">2</span>,
   <span class="k">"accepts"</span>: [
@@ -130,7 +242,7 @@ X-AWall-Credits-Remaining: 9999 <span class="caret"></span></pre>
       <span class="k">"asset"</span>: <span class="s">"BRL"</span>,  <span class="k">"amount"</span>: <span class="s">"290"</span> }        <span data-i18n="acc.c3" class="cm">// R$ 2,90</span>
   ]
 }
-<span data-i18n="acc.c4" class="cm"># pacote: 10.000 créditos · demais campos omitidos</span></pre>
+<span data-i18n="acc.c4" class="cm"># pacote: 10.000 créditos · demais campos omitidos</span></code></pre>
     </div>
   </div>
 </section>
@@ -208,6 +320,51 @@ X-AWall-Credits-Remaining: 9999 <span class="caret"></span></pre>
   </div>
 </section>
 
+<!-- ═════════ SEÇÃO: prova (só o que o próprio deploy e o repositório sustentam) ═════════ -->
+<section class="proof" id="prova" data-section="prova">
+  <div class="wrap">
+    <div class="section-head">
+      <div data-i18n="proof.eyebrow" class="eyebrow rv">o que você pode conferir</div>
+      <h2 data-i18n="proof.h2" class="rv d1">Nada aqui é para acreditar.</h2>
+      <p data-i18n="proof.lede" class="lede rv d2">Esta seção só traz o que o deploy público responde agora e o que está no repositório. Dois comandos reproduzem o ciclo inteiro.</p>
+    </div>
+    <ol class="g3" style="list-style:none">
+      <li class="tile pot rv" style="--pc:var(--blue)"><p data-i18n="proof.t1" class="lbl2">Laço no ar</p><p data-i18n="proof.t1b" class="big">200 → 402</p><p data-i18n="proof.t1c" class="sub2">em <code>/v1/search</code></p><p data-i18n="proof.t1d" class="line2">a primeira chamada passa, a segunda volta 402 com <code>offerId</code> e os dois trilhos em <code>accepts</code></p></li>
+      <li class="tile pot rv d1" style="--pc:var(--teal)"><p data-i18n="proof.t2" class="lbl2">Sem cadastro</p><p data-i18n="proof.t2b" class="big">0 formulários</p><p data-i18n="proof.t2c" class="sub2">carteira de testnet descartável</p><p data-i18n="proof.t2d" class="line2"><code>POST /awall/playground/wallet</code> devolve a conta já financiada pelo friendbot</p></li>
+      <li class="tile pot rv d2" style="--pc:#4ade80"><p data-i18n="proof.t3" class="lbl2">Código aberto</p><p data-i18n="proof.t3b" class="big">49 arquivos de teste</p><p data-i18n="proof.t3c" class="sub2">licença MIT</p><p data-i18n="proof.t3d" class="line2">política, ledger, scheme Pix, liquidação na Stellar e roteiros da demo, tudo no repositório</p></li>
+    </ol>
+<pre class="mini proof-cmd"># a primeira chamada passa
+curl -s -o /dev/null -w '%{http_code}\n' \
+  'https://awall.yield2pay.com/v1/search?q=camera'
+
+# a segunda volta 402 com os termos de pagamento
+curl -s 'https://awall.yield2pay.com/v1/search?q=camera' \
+  | jq '{error, accepts: [.accepts[].scheme]}'</pre>
+    <p data-i18n="proof.fine" class="fine rv d2">Nenhum número desta seção vem de terceiro, e nenhum é de outro produto: os prêmios e clientes da Credbridge e da Yield2Pay não são prova do AWall. Os contadores de uso do deploy ficam atrás de <code>AWALL_ADMIN_TOKEN</code>, então não aparecem aqui — o que está acima qualquer pessoa reproduz com os dois comandos. O roteiro completo está em <a href="https://github.com/veetin/awall-x402/blob/main/docs/09-guia-avaliador.md" target="_blank" rel="noreferrer">docs/09-guia-avaliador.md</a>.</p>
+  </div>
+</section>
+
+<!-- ═════════ SEÇÃO: perguntas frequentes (também marcada em JSON-LD como FAQPage) ═════════ -->
+<section class="faq" id="faq" data-section="faq">
+  <div class="wrap">
+    <div class="section-head">
+      <div data-i18n="faq.eyebrow" class="eyebrow rv">perguntas frequentes</div>
+      <h2 data-i18n="faq.h2" class="rv d1">O que costumam perguntar.</h2>
+      <p data-i18n="faq.lede" class="lede rv d2">As dúvidas que aparecem antes de colocar o gateway na frente de uma API.</p>
+    </div>
+    <div class="faq-list rv d2" data-faq>
+      <article class="qa"><h3 data-i18n="faq.q1">O que o AWall faz?</h3><p data-i18n="faq.a1">Ele fica na frente da sua API como reverse proxy. Dentro da cota gratuita, a requisição passa para a origin. Acima dela, em vez de <code>429 Too Many Requests</code>, o gateway responde <code>402 Payment Required</code> com os termos de pagamento do protocolo x402.</p></article>
+      <article class="qa"><h3 data-i18n="faq.q2">Preciso mudar o código da minha API?</h3><p data-i18n="faq.a2">Não. Cota, cobrança, liquidação e ledger ficam no gateway. A origin continua recebendo requisições normais, sem SDK de pagamento e sem saber que o pagamento existe.</p></article>
+      <article class="qa"><h3 data-i18n="faq.q3">Quem paga, e por qual trilho?</h3><p data-i18n="faq.a3">Dois trilhos no mesmo <code>accepts</code>: um agente com carteira paga sozinho em USDC ou XLM na Stellar, pelo scheme <code>exact</code>; uma pessoa paga o mesmo pacote por Pix, pela AbacatePay, com QR na tela. O crédito cai na mesma identidade.</p></article>
+      <article class="qa"><h3 data-i18n="faq.q4">Como é o preço?</h3><p data-i18n="faq.a4">Por pacote de créditos, não por requisição. A política padrão de <code>awall.yaml</code> dá 100 créditos por minuto de cota gratuita e vende 10.000 créditos por 0,50 USDC, o equivalente em XLM ou R$ 2,90. O preço do pacote sobe até 3× para quem abusa, e o multiplicador vem no 402.</p></article>
+      <article class="qa"><h3 data-i18n="faq.q5">E se a minha API falhar depois do pagamento?</h3><p data-i18n="faq.a5">O crédito volta. O ledger é só de inclusão: se a origin responde <code>5xx</code>, o gateway lança o estorno da chamada na mesma transação. Ninguém precisa abrir chamado.</p></article>
+      <article class="qa"><h3 data-i18n="faq.q6">Em que rede e em que ativo, e isso mexe com dinheiro real?</h3><p data-i18n="faq.a6">Em <code>stellar:testnet</code>, em USDC (contrato SEP-41 em Soroban, 7 decimais) ou em XLM, e em BRL no Pix. Nada é dinheiro real: o XLM vem do friendbot e o USDC é de testnet. O Pix não está ativo no playground: a entrada <code>pix</code> aparece no 402, mas sem QR Code e sem como ser paga.</p></article>
+      <article class="qa"><h3 data-i18n="faq.q7">Posso testar sem me cadastrar?</h3><p data-i18n="faq.a7">Pode. O playground é público e o próprio agente se autoprovisiona: <code>POST /awall/playground/wallet</code> devolve uma carteira descartável de testnet, contida pelos limites do faucet. O roteiro <code>scripts/playground.sh</code> roda a mesma prova ponta a ponta contra a URL pública.</p></article>
+      <article class="qa"><h3 data-i18n="faq.q8">O código é aberto?</h3><p data-i18n="faq.a8">É. Licença MIT, repositório público no GitHub, incluindo a política, o ledger, o scheme Pix e os roteiros da demonstração.</p></article>
+    </div>
+  </div>
+</section>
+
 <!-- ═════════ SEÇÃO: fechamento (página antiga) ═════════ -->
 <section class="close" id="cta" data-section="fechamento">
 <pre class="banner" aria-hidden="true" data-scramble>██╗  ██╗ ██╗  ██╗ ██████╗ ██████╗
@@ -224,7 +381,7 @@ X-AWall-Credits-Remaining: 9999 <span class="caret"></span></pre>
 </main>
 <!-- índice fixo de todas as seções (aparece depois do hero e acompanha a rolagem) -->
 <div class="page-index" role="navigation" aria-label="Seções da página" data-i18n-attr="index" data-pageindex>
-  <a href="#inicio"><b>00</b> <span data-i18n="ltop">Início</span></a><a href="#manifesto"><b>01</b> <span data-i18n="l429">O 429</span></a><a href="#como"><b>02</b> <span data-i18n="lhow">Como funciona</span><em data-substep></em></a><a href="#fluxo"><b>03</b> <span data-i18n="l402">O 402</span></a><a href="#recursos"><b>04</b> <span data-i18n="lfeat">Recursos</span></a><a href="#cta"><b>05</b> <span data-i18n="lstart">Começar</span></a>
+  <a href="#inicio"><b>00</b> <span data-i18n="ltop">Início</span></a><a href="#manifesto"><b>01</b> <span data-i18n="l429">O 429</span></a><a href="#como"><b>02</b> <span data-i18n="lhow">Como funciona</span><em data-substep></em></a><a href="#fluxo"><b>03</b> <span data-i18n="l402">O 402</span></a><a href="#recursos"><b>04</b> <span data-i18n="lfeat">Recursos</span></a><a href="#prova"><b>05</b> <span data-i18n="lproof">Prova</span></a><a href="#faq"><b>06</b> <span data-i18n="lfaq">Perguntas</span></a><a href="#cta"><b>07</b> <span data-i18n="lstart">Começar</span></a>
 </div>
 <footer><span><img src="/logo-icon.png" alt="" aria-hidden="true">AWALL · X402</span><a href="https://github.com/veetin/awall-x402" target="_blank" rel="noreferrer">OPEN SOURCE · MIT · GITHUB</a></footer>
 <script type="module" src="/src/landing/main.ts"></script>

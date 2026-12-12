@@ -1,5 +1,10 @@
 # 06 — Demo e pitch
 
+Roteiro da apresentação, resumo de submissão e perguntas frequentes do Hack
+Brasil 2026. Para reproduzir o fluxo ao vivo no playground público (trilho
+`exact` em XLM na `stellar:testnet`, sem Pix ativo), siga
+[09-guia-avaliador.md](09-guia-avaliador.md).
+
 ## O que o júri precisa ver
 
 Os critérios têm peso igual: execução técnica, implementação (arquitetura e
@@ -90,6 +95,7 @@ invocação Soroban, sem gastar sequence number, o que permite muitas liquidaç�
 do mesmo agente por ledger.
 
 **"Dá para escalar?"**
-Nesta versão, não horizontalmente: o token bucket está em memória e o gateway é
-single-instance. O caminho (bucket em Redis com script atômico) está documentado
-na arquitetura. Foi um corte consciente de escopo, não um esquecimento.
+Sem `REDIS_URL`, o token bucket fica em memória e o gateway roda em instância
+única. Quando `REDIS_URL` é configurado, o gateway usa o backend compartilhado
+em Redis com script Lua atômico (`CYCLE_POOL_LUA`), permitindo múltiplas réplicas;
+o detalhe está em [07-producao.md](07-producao.md).

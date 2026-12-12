@@ -3,7 +3,9 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import { fileURLToPath } from "node:url";
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
-import { CONSOLE_SCREENS, PUBLIC_ORIGIN, REPO_URL, SCREEN_INFO, SITE_PAGES } from "./src/site";
+import { robotsTxt, sitemapXml } from "./src/crawler/files";
+import { llmsFullTxt, llmsTxt } from "./src/crawler/llms";
+import { COPY } from "../landing/src/i18n";
 
 /**
  * Gateway to proxy the control plane to. `AWALL_URL` overrides it.
@@ -54,6 +56,50 @@ function trailingSlashRedirects(): Plugin {
 }
 
 /**
+ * Files a crawler asks for before it asks for a page. They are generated from
+ * `src/crawler/files.ts`, so the route list has one home, and emitted into the
+ * bundle root: `deploy/site.caddy` serves them from the console volume and the
+ * Vercel filesystem handler finds them next to `landing.html`.
+ *
+ * In development the same paths are served by a middleware, because `public/`
+ * is only reachable under `base` there.
+ */
+function crawlerFiles(): Plugin {
+  const landingHtml = (): string =>
+    readFileSync(fileURLToPath(new URL("./landing.html", import.meta.url)), "utf8");
+  const files = (): Map<string, string> =>
+    new Map([
+      ["robots.txt", robotsTxt()],
+      ["sitemap.xml", sitemapXml()],
+      ["llms.txt", llmsTxt()],
+      ["llms-full.txt", llmsFullTxt(landingHtml(), COPY.pt)],
+    ]);
+  const contentType = (name: string): string =>
+    name.endsWith(".xml") ? "application/xml; charset=utf-8" : "text/plain; charset=utf-8";
+  return {
+    name: "crawler-files",
+    generateBundle() {
+      for (const [fileName, source] of files()) {
+        this.emitFile({ type: "asset", fileName, source });
+      }
+    },
+    configureServer(server) {
+      const generated = files();
+      server.middlewares.use((req: IncomingMessage, res: ServerResponse, next: () => void) => {
+        const name = (req.url ?? "").split("?")[0]?.slice(1) ?? "";
+        const body = generated.get(name);
+        if (body === undefined) {
+          next();
+          return;
+        }
+        res.setHeader("Content-Type", contentType(name));
+        res.end(body);
+      });
+    },
+  };
+}
+
+/**
  * In development the landing is the front door: `/` and `/landing` serve the
  * landing page, and the operator console lives under `/console/`. The build
  * and `vite preview` keep the console at the root, which is how the Docker
@@ -65,7 +111,7 @@ function trailingSlashRedirects(): Plugin {
  */
 function landingAtRoot(): Plugin {
   const landing = new Set(["/", "/landing"]);
-  const rootFiles = new Set(["/favicon.svg", "/logo-icon.png", "/logo.png"]);
+  const rootFiles = new Set(["/favicon.svg", "/favicon.ico", "/favicon-32.png", "/og.png", "/logo-icon.png", "/logo.png"]);
   return {
     name: "landing-at-root",
     apply: "serve",
@@ -76,119 +122,6 @@ function landingAtRoot(): Plugin {
         else if (rootFiles.has(path)) req.url = `${CONSOLE_BASE}${path}${query}`;
         next();
       });
-    },
-  };
-}
-
-/**
- * The files a crawler and an LLM ask for by name, written from the same
- * sources the site is built from: `src/site.ts` for the page list and the
- * repository's own markdown for the long form. Generated instead of committed
- * so they cannot drift from the screens that exist.
- *
- * `robots.txt` is not here: it has no list to keep in sync and stays a plain
- * file in `public/`.
- */
-function crawlerFiles(): Plugin {
-  const repoRoot = new URL("../../", import.meta.url);
-  /** Read in this order; the result is one markdown document. */
-  const longForm = [
-    "README.md",
-    "docs/01-visao-produto.md",
-    "docs/02-arquitetura.md",
-    "docs/03-protocolo.md",
-    "docs/04-modelo-dados.md",
-    "docs/07-producao.md",
-    "docs/08-dashboard.md",
-    "docs/09-guia-avaliador.md",
-    "specs/scheme_pix.md",
-  ];
-
-  const url = (path: string): string => `${PUBLIC_ORIGIN}${path}`;
-
-  const sitemap = (): string => {
-    const paths = [...SITE_PAGES.map((page) => page.path), ...CONSOLE_SCREENS.map((id) => `/${id}`)];
-    const entries = paths.map((path) => `  <url><loc>${url(path)}</loc></url>`).join("\n");
-    return `<?xml version="1.0" encoding="UTF-8"?>
-<!-- Written at build time from apps/console/src/site.ts. No lastmod: a
-     hand-written date would be a number nobody measured. -->
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${entries}
-</urlset>
-`;
-  };
-
-  const line = (title: string, path: string, summary: string): string =>
-    `- [${title}](${url(path)}): ${summary}`;
-
-  const llms = (): string => {
-    const pages = SITE_PAGES.map((page) => line(page.title, page.path, page.summary));
-    const screens = CONSOLE_SCREENS.map((id) =>
-      line(SCREEN_INFO[id].title, `/${id}`, SCREEN_INFO[id].summary),
-    );
-    return `# AWall
-
-> Gateway reverse proxy que responde \`402 Payment Required\`, com termos de
-> pagamento legíveis por máquina do protocolo x402, onde uma API comum
-> responderia \`429 Too Many Requests\`. Acima da cota gratuita o cliente recebe
-> os termos, paga e continua. Dois trilhos no mesmo 402: \`exact\` em rede
-> cripto (hoje Stellar testnet, agente autônomo) e um scheme \`pix\` próprio
-> (agente assistido, humano no circuito).
-
-As páginas são servidas em pt-BR por padrão; o seletor PT/EN da barra de cima
-troca o idioma da landing, da documentação e do console.
-
-## Produto
-
-${pages[0]}
-
-## Protocolo e arquitetura
-
-${pages[1]}
-
-## Playground
-
-A credencial do playground é pública e o plano de controle responde só
-leitura: o console mostra \`READ-ONLY CONTROL\` na barra lateral. Link direto
-para qualquer tela abre a tela, sem passar pelo login.
-
-${pages[2]}
-${screens.join("\n")}
-
-## Código
-
-- [Repositório no GitHub](${REPO_URL}): a política de exemplo, os pacotes do gateway e os documentos de desenho em \`docs/\`
-${line("Documentação completa em markdown", "/llms-full.txt", "README, arquitetura, protocolo, modelo de dados, guia do avaliador e a especificação do scheme pix, em um arquivo")}
-`;
-  };
-
-  const llmsFull = (): string => {
-    const head = `# AWall, documentação completa
-
-Gerado no build a partir do repositório (${REPO_URL}): o README, os documentos
-de desenho em \`docs/\` e a especificação do scheme \`pix\` em \`specs/\`, na
-ordem abaixo. Os números deste material vêm de execução real; o que é exemplo
-está marcado como exemplo.
-
-`;
-    const parts = longForm.map((file) => {
-      const body = readFileSync(new URL(file, repoRoot), "utf8").trimEnd();
-      return `<!-- ${file} -->\n\n${body}\n`;
-    });
-    return `${head}${parts.join("\n---\n\n")}`;
-  };
-
-  return {
-    name: "awall-crawler-files",
-    apply: "build",
-    generateBundle() {
-      for (const [fileName, source] of [
-        ["sitemap.xml", sitemap()],
-        ["llms.txt", llms()],
-        ["llms-full.txt", llmsFull()],
-      ] as const) {
-        this.emitFile({ type: "asset", fileName, source });
-      }
     },
   };
 }

@@ -1,8 +1,12 @@
 /**
- * Terminal typing reveal for static <pre> blocks: the text starts hidden, the
- * box keeps its measured size, and the content types itself in the first time
- * the block scrolls into view — once per element per page load (a dataset
- * flag), so re-typing only happens on a fresh load.
+ * Terminal typing reveal for static <pre> blocks: the final text is the source
+ * of truth and stays in the block, and the content types itself over it the
+ * first time the block scrolls into view — once per element per page load (a
+ * dataset flag), so re-typing only happens on a fresh load.
+ *
+ * Nothing is hidden until the typing actually starts, so a reader (or a
+ * crawler) that never scrolls the block into view still gets the whole text
+ * instead of an empty box.
  *
  * The reveal truncates each existing text node back and forth instead of
  * appending nodes, so span colors and classes are preserved while typing and
@@ -73,14 +77,13 @@ export function typeOnScroll(el: HTMLElement): () => void {
     }
   };
 
-  // Reserve the final size, then hide. A pane rendered display:none (an
-  // inactive tab) has no box yet: the hide is already invisible, and the
-  // measurement is deferred to the first intersection (see below), where the
-  // restore-measure-hide happens synchronously before the next paint.
+  // Reserve the final size while the text is still there, so the typing does
+  // not move the layout. A pane rendered display:none (an inactive tab) has no
+  // box yet: its measurement is deferred to the first intersection (see
+  // below). The content itself is only hidden when the typing starts.
   if (el.offsetHeight > 0) {
     el.style.minHeight = `${el.offsetHeight}px`;
   }
-  hideAll();
 
   const cursor = el.ownerDocument.createElement("span");
   cursor.className = "term-caret";
@@ -130,13 +133,12 @@ export function typeOnScroll(el: HTMLElement): () => void {
       if (!entries.some((entry) => entry.isIntersecting)) return;
       observer.disconnect();
       el.dataset["typed"] = "1";
-      if (el.style.minHeight === "") {
-        // Was display:none at setup: measure with the full content restored,
-        // reserve the size and hide again before anything paints.
-        showAll();
-        if (el.offsetHeight > 0) el.style.minHeight = `${el.offsetHeight}px`;
-        hideAll();
+      // Was display:none at setup: measure now, with the full content still in
+      // place. Then hide it and type, both before anything paints.
+      if (el.style.minHeight === "" && el.offsetHeight > 0) {
+        el.style.minHeight = `${el.offsetHeight}px`;
       }
+      hideAll();
       last = performance.now();
       raf = requestAnimationFrame(tick);
     },
