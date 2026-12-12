@@ -48,7 +48,12 @@ console.
 
 O fundo é um campo de estrelas em WebGL (three.js, `src/landing/stars.ts`). As
 estrelas formam, em sequência, o muro de tijolos e os desenhos de cada passo da
-história, conforme o scroll. Por cima dele, uma camada 2D mais tênue
+história, conforme o scroll. É decoração e é o arquivo mais pesado do site, então
+entra por `import()` dinâmico: o three.js vira um chunk separado, buscado só
+quando o navegador fica ocioso depois do primeiro paint, e nunca em viewport
+abaixo de 820px nem com `prefers-reduced-motion` — nesses casos o canvas é
+removido. O bundle de entrada da landing fica em 33 KB; o chunk das estrelas,
+que o celular não baixa, tem 459 KB. Por cima dele, uma camada 2D mais tênue
 (`src/landing/dust.ts`) espalha pela página inteira a mesma poeira que deriva
 no `liveflow.ts`: pontos cinza miúdos, de alfa baixo, andando devagar para a
 direita. Com `prefers-reduced-motion` as duas camadas param: as cenas viram
