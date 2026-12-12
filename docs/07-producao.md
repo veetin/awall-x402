@@ -435,6 +435,22 @@ valor vazio conta como ausente, e um valor que não é inteiro positivo (`1MB`,
 `0`) derruba a subida com o nome da variável, em vez de virar `0` (recusa tudo)
 ou `NaN` (limite nenhum).
 
+### Cache dos estáticos
+
+O Vite grava o hash do conteúdo no nome de cada asset, então arquivo mudado
+chega com nome novo e o antigo pode ficar guardado para sempre. `deploy/site.caddy`
+separa os dois casos:
+
+| Caminho | `Cache-Control` | Por quê |
+| --- | --- | --- |
+| `/assets/*` | `public, max-age=31536000, immutable` | nome com hash: imutável |
+| `/favicon*`, `/logo*.png` | `public, max-age=86400` | nome fixo entre deploys |
+| HTML (`/`, `/landing`, `/documentacao/`, rotas do console) | nenhum | é quem aponta para o hash novo |
+
+Cache longo no HTML serviria o hash antigo depois de um deploy, então ele fica
+de fora de propósito. A compressão (`br`, `gzip`) é a do Caddy e não depende
+dessa configuração.
+
 ### Com o Traefik do Coolify na frente
 
 No deploy do Coolify existe um segundo proxy antes do Caddy: o Traefik que o

@@ -63,9 +63,20 @@
 		file_server
 	}
 	# The console bundle asks for /assets/*, the favicons and the logo files
-	# from the same origin.
-	@static path /assets/* /favicon* /logo*.png
+	# from the same origin. Vite writes the content hash into every asset
+	# name, so a changed file arrives under a new name and the old one can be
+	# kept for a year without a revalidation. The HTML entries above stay
+	# uncached on purpose: they are what points at the new hash.
+	@immutable path /assets/*
+	handle @immutable {
+		header Cache-Control "public, max-age=31536000, immutable"
+		file_server
+	}
+	# The favicons and the logos keep their names across deploys, so they get
+	# a day of cache with a revalidation, never the immutable year above.
+	@static path /favicon* /logo*.png
 	handle @static {
+		header Cache-Control "public, max-age=86400"
 		file_server
 	}
 	handle {
