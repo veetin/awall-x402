@@ -1280,5 +1280,9 @@ export function initialLang(): Lang {
   } catch {
     // Ignore storage access failures in restricted browsing contexts.
   }
-  return navigator.language.toLowerCase().startsWith("en") ? "en" : "pt";
+  // Portuguese is the language this page is served in, and the only one its
+  // `lang` attribute and `<meta name="description">` claim. The browser locale
+  // does not decide it: English comes from a click on the EN button, which is
+  // what the saved preference above records.
+  return "pt";
 }
