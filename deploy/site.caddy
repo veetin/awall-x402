@@ -91,7 +91,7 @@
 	# robots.txt and sitemap.xml have to be matched here: without this block
 	# they fall into the final handle below, and a crawler asking for
 	# robots.txt gets the 404 JSON of a payment API.
-	@static path /favicon* /logo*.png /robots.txt /sitemap.xml
+	@static path /favicon* /logo*.png /robots.txt /sitemap.xml /llms.txt /llms-full.txt
 	handle @static {
 		header Cache-Control "public, max-age=86400"
 		file_server
