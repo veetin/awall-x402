@@ -43,6 +43,43 @@ de testnet pelo agente e o que conferir em cada aba do console — está em
 
 Hack Brasil 2026 — trilha *Pagamentos e finanças*.
 
+## Status
+
+O MVP está implementado e o playground público está no ar em
+[awall.yield2pay.com](https://awall.yield2pay.com):
+
+- **Trilho `exact` (`@awall/settlement` + `apps/gateway`)**: ativo para Stellar
+  (`stellar:testnet` por padrão, `stellar:pubnet` por variável de ambiente), com
+  codec v2 dos headers x402 (`PAYMENT-REQUIRED`, `PAYMENT-SIGNATURE`,
+  `PAYMENT-RESPONSE`), revalidação estrita de `accepted` contra a offer gravada
+  no banco (o valor cobrado vem sempre do banco), cliente do facilitator
+  (`/supported`, `/verify`, `/settle`) com `extra.areFeesSponsored: true` e
+  reconciliação on-chain no Horizon para respostas `settlement_pending`.
+  Suporta USDC (7 decimais) e XLM nativo (SAC); no **playground público**,
+  [awall.playground.yaml](awall.playground.yaml) restringe o trilho a `xlm` na
+  `stellar:testnet`, com taxa de rede patrocinada pelo facilitator.
+- **Trilho `pix` (`@awall/pix` + `apps/gateway`)**: scheme `pix` especificado em
+  [specs/scheme_pix.md](specs/scheme_pix.md) e implementado com adapter da
+  AbacatePay (`POST /transparents/create`, `GET /transparents/check`),
+  verificação de assinatura de webhook e confirmação ativa junto ao provedor
+  antes de creditar (idempotência `pix:<chargeId>`). Quando `ABACATEPAY_API_KEY`
+  está configurada, o gateway cria cobrança e `brCode`; **no playground
+  público**, não há provedor configurado, então a entrada `pix` segue anunciada
+  no `402` com `chargeId` `local_<offerId>` e sem `brCode` (inativa para
+  pagamento).
+- **Ledger, política e cobrança (`@awall/ledger` + `@awall/policy`)**: Postgres
+  + Drizzle com ledger append-only (`credit_ledger`) na mesma transação do saldo
+  (`identities.credit_balance`), idempotência `UNIQUE` (`tx_hash` em `exact`,
+  `pix:<chargeId>` em Pix), token bucket por identidade/rota (em memória ou
+  compartilhado via Redis), cobrança `metered` com reserva e ajuste
+  pós-resposta, estorno automático em erro `5xx` ou falha da origin, e escore de
+  abuso com multiplicador de preço.
+- **Console, checkout e carteira de testnet (`apps/console`, `@awall/testnet`)**:
+  dashboard com feed SSE em tempo real e histórico em Postgres (em modo somente
+  leitura no playground público), página pública de checkout (`/pay/:offerId`) e
+  endpoint público `POST /awall/playground/wallet` para provisionar carteira na
+  `stellar:testnet` via friendbot com limites de faucet.
+
 ## Documentação
 
 | Documento | Conteúdo |
@@ -51,8 +88,8 @@ Hack Brasil 2026 — trilha *Pagamentos e finanças*.
 | [docs/02-arquitetura.md](docs/02-arquitetura.md) | Componentes, ciclo de vida da requisição, layout do repositório |
 | [docs/03-protocolo.md](docs/03-protocolo.md) | Uso concreto do x402, headers, exemplos de payload |
 | [docs/04-modelo-dados.md](docs/04-modelo-dados.md) | Esquema do banco, ledger de crédito, idempotência |
-| [docs/05-roadmap.md](docs/05-roadmap.md) | Plano dia a dia até 30 de novembro e cortes de escopo |
-| [docs/06-demo-e-pitch.md](docs/06-demo-e-pitch.md) | Roteiro do vídeo de 3 minutos e checklist de submissão |
+| [docs/05-roadmap.md](docs/05-roadmap.md) | Histórico de entrega (novembro de 2026), cortes de escopo e pós-MVP |
+| [docs/06-demo-e-pitch.md](docs/06-demo-e-pitch.md) | Roteiro da demo de 3 minutos, pitch e perguntas do júri |
 | [specs/scheme_pix.md](specs/scheme_pix.md) | Especificação do scheme `pix` para x402 |
 | [docs/07-producao.md](docs/07-producao.md) | Produção: AWall atrás de nginx/Traefik, ForwardAuth, estado e falhas |
 | [docs/08-dashboard.md](docs/08-dashboard.md) | Console em Vite + React: telas, contrato de API, autenticação e fases |
@@ -130,10 +167,11 @@ estão na seção **Demo pública**, acima.
 
 O deploy público é o mesmo stack com a política de
 [awall.playground.yaml](awall.playground.yaml): cota de 1 crédito a cada 60
-segundos por identidade, trilho `exact` só em XLM e Pix em ambiente de teste,
-plano de controle em somente leitura. O passo a passo de cinco minutos para
-quem nunca viu o projeto — `x-api-key` nova, `200` dentro da cota, `402` com os
-termos, pagamento em Pix assistido ou pelo agente local em XLM, e o que
+segundos por identidade, trilho `exact` ativo só em XLM na `stellar:testnet`,
+trilho `pix` anunciado no `402` sem `brCode` (inativo por falta de provedor
+configurado) e plano de controle em somente leitura. O passo a passo para quem
+nunca viu o projeto — `x-api-key` nova, `200` dentro da cota, `402` com os
+termos, pagamento em XLM pelo agente local ou por um agente próprio, e o que
 conferir em cada aba do console — está em
 [docs/09-guia-avaliador.md](docs/09-guia-avaliador.md). A URL pública oficial é
 [awall.yield2pay.com](https://awall.yield2pay.com).
