@@ -159,6 +159,17 @@ export function App() {
   const [walletNotTestnet, setWalletNotTestnet] = useState(false);
   /** The login-time tutorial prompt. Set by `handleSignedIn`, so it shows once per login. */
   const [showOnboarding, setShowOnboarding] = useState(false);
+  /** A playground sign-in that the gateway refused: the login screen takes over. */
+  const [demoSignInFailed, setDemoSignInFailed] = useState(false);
+
+  /**
+   * On a playground build the credential is baked into the public bundle, so
+   * a deep link can open the screen it names instead of bouncing to `/login`.
+   * The control plane is read-only there and the console says so, so this
+   * publishes nothing that was not already published.
+   */
+  const demo = demoCredentials();
+  const openByDeepLink = demo !== null && !demoSignInFailed;
 
   useEffect(() => {
     const sync = () => setLocation(readLocation());
@@ -228,20 +239,53 @@ export function App() {
     setShowOnboarding(true);
   }, []);
 
+  // A deep link into a playground build signs in where it stands: the URL the
+  // agent was handed is the URL that answers. No onboarding modal here, which
+  // belongs to the one-click button on `/login`.
+  useEffect(() => {
+    if (checkout || user !== null || demo === null || demoSignInFailed) return;
+    if (location.tab === "login") return;
+    let cancelled = false;
+    void signIn(demo.username, demo.password)
+      .then(async (result) => {
+        if (cancelled) return;
+        if (!result.ok) {
+          setDemoSignInFailed(true);
+          return;
+        }
+        const me = await whoami().catch(() => null);
+        if (cancelled) return;
+        setReadOnlyControl(me?.readOnlyControl);
+        setUser(me?.user ?? result.user);
+      })
+      .catch(() => {
+        if (!cancelled) setDemoSignInFailed(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [checkout, user, demo?.username, demo?.password, demoSignInFailed, location.tab]);
+
   // The URL follows the session: no session means `/login`, and a session
   // means anything but. Navigation is a side effect, so it is not done while
-  // rendering.
+  // rendering. The deep-link path above keeps the URL it was given.
   useEffect(() => {
     if (checkout || user === undefined) return;
-    if (user === null && location.tab !== "login") go("/login");
+    if (user === null && location.tab !== "login" && !openByDeepLink) go("/login");
     if (user !== null && location.tab === "login") go(`/${DEFAULT_TAB}`);
-  }, [checkout, user, location.tab]);
+  }, [checkout, user, location.tab, openByDeepLink]);
 
   if (location.tab === "pay" && location.offerId) {
     return <Checkout offerId={location.offerId} t={t} lang={lang} onLangChange={setLang} />;
   }
 
   if (user === undefined) {
+    return <p className="empty">{t.common.loading}</p>;
+  }
+
+  // No session yet, but a deep link into a playground build is signing in:
+  // the screen it named is one render away.
+  if (user === null && openByDeepLink && location.tab !== "login") {
     return <p className="empty">{t.common.loading}</p>;
   }
 

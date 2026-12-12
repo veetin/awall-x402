@@ -186,11 +186,11 @@ Duas coisas, nesta ordem de prioridade:
 
 ### Login
 
-`/login`: usuário e senha. Enquanto não há sessão, as telas do dashboard
-mandam para cá. É a única tela do console que não exige autenticação.
-O botão «Sair» não para aqui: depois de revogar a sessão ele navega para
-`/documentacao/`, que é outro app (`apps/landing`) — navegação completa do
-navegador, não uma rota interna do SPA.
+`/login`: usuário e senha. Numa build normal, enquanto não há sessão, as telas
+do dashboard mandam para cá. É a única tela do console que não exige
+autenticação. O botão «Sair» não para aqui: depois de revogar a sessão ele
+navega para `/documentacao/`, que é outro app (`apps/landing`) — navegação
+completa do navegador, não uma rota interna do SPA.
 
 Para uma demonstração, `VITE_DEMO_USERNAME` e `VITE_DEMO_PASSWORD`, definidas
 na build do console, trocam o formulário por um único botão "Entrar na
@@ -201,6 +201,14 @@ Os valores entram no bundle público,
 então precisam ser de um usuário descartável numa implantação de testnet, e a
 sessão dele edita a política como qualquer outra. Isso é escolha de hackathon,
 não de produção.
+
+Nessa mesma build, link direto para uma tela não cai no login: `/requests`,
+`/payments` e as outras entram com a credencial embutida e abrem a tela pedida,
+mantendo a URL que o agente recebeu — antes, qualquer uma delas respondia
+`/login` para quem não clica. O modal de boas-vindas não aparece nesse caminho;
+ele é do botão em `/login`. Se o gateway recusar a credencial, a tela de login
+assume. Sem as variáveis de demonstração nada disso acontece: o redirecionamento
+para `/login` continua valendo.
 
 ### Ao vivo
 
