@@ -217,6 +217,16 @@ section{scroll-margin-top:66px}
 @media (max-width:520px){nav{padding:12px 14px}.lang-switch button{padding:4px 7px}}
 
 
+/* ── hero em tela estreita ──
+   O terminal do hero corta a linha mais importante da página: a 360px o
+   `402 Payment Required accepts=[exact/cripto,pix]` precisa de 482px e o
+   `text-overflow:ellipsis` come o `accepts`. Abaixo de 640px a linha quebra
+   em vez de sumir, com recuo pendurado para o horário continuar legível. */
+@media (max-width:640px){
+ .hero .term{font-size:11px;line-height:1.6}
+ .hero .term div{white-space:pre-wrap;overflow-wrap:anywhere;text-overflow:clip;padding-left:9ch;text-indent:-9ch}
+}
+
 /* ── prova (só o que o deploy e o repositório sustentam) ── */
 .proof-cmd{margin-top:18px}
 @media (max-width:900px){.proof .g3{grid-template-columns:1fr}}
