@@ -21,6 +21,24 @@ O gateway atende dois perfis de cliente com a mesma resposta 402:
   mesmo 402 abre uma página de checkout com os dois trilhos: **Pix**, com QR Code,
   ou **cripto**, pagando com a própria carteira na Stellar.
 
+## Demo pública
+
+O playground está no ar em
+**[awall.yield2pay.com](https://awall.yield2pay.com)**. Para ver o `402` em dez
+segundos, basta uma `x-api-key` nova e duas chamadas — a cota gratuita é de 1
+crédito por minuto:
+
+```
+KEY="visita-$RANDOM"
+curl -i -H "x-api-key: $KEY" "https://awall.yield2pay.com/v1/search?q=camera"  # 200
+curl -i -H "x-api-key: $KEY" "https://awall.yield2pay.com/v1/search?q=camera"  # 402
+```
+
+A segunda resposta é `402 Payment Required`, com os termos do x402 no header
+`PAYMENT-REQUIRED` e repetidos no corpo. A visita guiada — o pagamento em XLM
+de testnet pelo agente e o que conferir em cada aba do console — está em
+[docs/09-guia-avaliador.md](docs/09-guia-avaliador.md).
+
 ## Trilha
 
 Hack Brasil 2026 — trilha *Pagamentos e finanças*.
@@ -105,8 +123,8 @@ certificado sozinho e o mesmo comando serve HTTPS. O passo a passo e o checklist
 estão em [deploy/README.md](deploy/README.md); exemplos de Traefik e Envoy estão
 em `deploy/traefik` e `deploy/envoy`.
 
-Este repositório **não tem demo pública** ainda: publicar depende de domínio e
-conta de infraestrutura. Quando existir, a URL entra aqui.
+A demo pública deste stack já está no ar: a URL e o atalho de dez segundos
+estão na seção **Demo pública**, acima.
 
 ## Playground público
 
@@ -117,8 +135,8 @@ plano de controle em somente leitura. O passo a passo de cinco minutos para
 quem nunca viu o projeto — `x-api-key` nova, `200` dentro da cota, `402` com os
 termos, pagamento em Pix assistido ou pelo agente local em XLM, e o que
 conferir em cada aba do console — está em
-[docs/09-guia-avaliador.md](docs/09-guia-avaliador.md). A URL pública entra no
-guia quando o deploy existir.
+[docs/09-guia-avaliador.md](docs/09-guia-avaliador.md). A URL pública oficial é
+[awall.yield2pay.com](https://awall.yield2pay.com).
 
 ## Licença
 
